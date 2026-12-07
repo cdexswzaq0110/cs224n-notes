@@ -48,19 +48,19 @@
 2. 求 $\partial J/\partial v_c$，以 $y, \hat{y}, U$ 表示；並說明何時梯度為 0、為什麼減去這個梯度能讓 $v_c$ 更好
 3. 求 $\partial J / \partial u_w$（分 $w = o$ 與 $w \ne o$ 討論）與 $\partial J / \partial U$
 4. 求 sigmoid 的導數 $\sigma'(x) = \sigma(x)(1-\sigma(x))$
-5. 推導 negative sampling 損失對 $v_c$、$u_o$、$u_k$ 的梯度；說明為何它比 naive softmax 有效率
+5. 推導 negative sampling 損失對 $v_c$、 $u_o$、 $u_k$ 的梯度；說明為何它比 naive softmax 有效率
 6. 處理**負樣本重複**時的梯度（要用加總）
-7. 一個視窗內所有上下文詞的總損失對 $U$、$v_c$、$v_w$（$w\ne c$）的梯度
+7. 一個視窗內所有上下文詞的總損失對 $U$、 $v_c$、 $v_w$（ $w\ne c$）的梯度
 
 **技巧**：
 - 先寫出 $J$ 對分數 $s = U^\top v_c$ 的梯度 $\hat{y} - y$，再用鏈鎖律
-- 每個答案都檢查形狀：$\partial J/\partial v_c \in \mathbb{R}^d$、$\partial J/\partial U \in \mathbb{R}^{d\times|V|}$
+- 每個答案都檢查形狀： $\partial J/\partial v_c \in \mathbb{R}^d$、 $\partial J/\partial U \in \mathbb{R}^{d\times|V|}$
 - 用 [`code/word2vec_numpy.py`](../code/word2vec_numpy.py) 中的梯度檢查驗證你的推導
 
 ### Part 2：神經依存剖析器
 
 1. **手動模擬**：對指定句子填寫每一步的 stack、buffer、新增依存弧與轉移動作（參考 [04 章 §4.3](../notes/04-dependency-parsing.md)）
-2. 說明 $n$ 個詞的句子需要幾步（$2n$）
+2. 說明 $n$ 個詞的句子需要幾步（ $2n$）
 3. 實作 `PartialParse.__init__`、`parse_step`
 4. 實作 `minibatch_parse`：
    - 用 `unfinished_parses = partial_parses[:]`（淺拷貝）

@@ -28,7 +28,7 @@ RNN 由左到右展開，兩個相距 $n$ 的詞需要 $O(n)$ 步才能互動。
 
 ### 1.2 無法平行化
 
-前向與反向都需要 $O(n)$ 個**不可平行**的步驟：$h^{(t)}$ 必須等 $h^{(t-1)}$ 算完。GPU 擅長大量平行運算，RNN 無法充分利用，**限制了能訓練的資料量與模型大小**。
+前向與反向都需要 $O(n)$ 個**不可平行**的步驟： $h^{(t)}$ 必須等 $h^{(t-1)}$ 算完。GPU 擅長大量平行運算，RNN 無法充分利用，**限制了能訓練的資料量與模型大小**。
 
 ### 1.3 注意力怎麼樣？
 
@@ -67,7 +67,7 @@ $$
 **Step 3**：每個詞的輸出 = values 的加權和：
 
 $$
-o_i = \sum_{j} \alpha_{ij}\, v_j
+o_i = \sum_{j} \alpha_{ij}\thinspace v_j
 $$
 
 ### 2.3 矩陣形式（必須熟練！）
@@ -81,14 +81,14 @@ $$
 所有 query-key 內積一次算完：
 
 $$
-XQ\,(XK)^\top = XQK^\top X^\top \in \mathbb{R}^{n\times n}
+XQ\thinspace(XK)^\top = XQK^\top X^\top \in \mathbb{R}^{n\times n}
 $$
 
 $$
-\boxed{\text{output} = \text{softmax}\left(XQ\,(XK)^\top\right) XV \in \mathbb{R}^{n \times d}}
+\boxed{\text{output} = \text{softmax}\left(XQ\thinspace(XK)^\top\right) XV \in \mathbb{R}^{n \times d}}
 $$
 
-softmax 沿著**最後一維（每一列）**做。
+softmax 沿著**最後一維**（每一列）做。
 
 ```
      XQ          (XK)ᵀ                    softmax(·)        XV           output
@@ -101,7 +101,7 @@ softmax 沿著**最後一維（每一列）**做。
 ### 2.4 為什麼要分開 Q、K、V？
 
 如果直接用 $x_i^\top x_j$ 當分數，相似度是對稱的，且「我想找什麼（query）」與「我能提供什麼（key）」和「我實際傳遞什麼（value）」被綁在一起。分開後：
-- $Q, K$ 讓模型學習**非對稱**、**任務相關**的相似度：$q_i^\top k_j = x_i^\top Q^\top K x_j$，相當於學一個雙線性形式 $Q^\top K$（低秩時就是第 06 章的降秩乘法注意力）
+- $Q, K$ 讓模型學習**非對稱**、**任務相關**的相似度： $q_i^\top k_j = x_i^\top Q^\top K x_j$，相當於學一個雙線性形式 $Q^\top K$（低秩時就是第 06 章的降秩乘法注意力）
 - $V$ 讓模型決定要傳遞什麼資訊
 
 ---
@@ -118,7 +118,7 @@ softmax 沿著**最後一維（每一列）**做。
 
 ### 3.1 問題一：位置編碼
 
-Self-attention 對輸入的排列是**等變（permutation equivariant）**的：打亂詞序，輸出只是跟著打亂，每個詞的表示不變。「狗咬人」和「人咬狗」對它來說是一樣的！
+Self-attention 對輸入的排列是**等變**（permutation equivariant）的：打亂詞序，輸出只是跟著打亂，每個詞的表示不變。「狗咬人」和「人咬狗」對它來說是一樣的！
 
 #### (a) 正弦位置編碼（Sinusoidal，原始 Transformer）
 
@@ -141,7 +141,7 @@ $P \in \mathbb{R}^{d \times n}$ 全部作為參數學習（BERT、GPT-2 使用�
 
 #### (c) 相對位置編碼（Relative，Shaw et al. 2018；T5 bias；ALiBi）
 
-在注意力分數中加入只依賴 $i - j$ 的項，例如 ALiBi：$e_{ij} = q_i^\top k_j - m\cdot|i-j|$。
+在注意力分數中加入只依賴 $i - j$ 的項，例如 ALiBi： $e_{ij} = q_i^\top k_j - m\cdot|i-j|$。
 
 #### (d) 旋轉位置編碼 RoPE（Su et al. 2021）⭐ 現代 LLM 標配
 
@@ -150,14 +150,14 @@ $P \in \mathbb{R}^{d \times n}$ 全部作為參數學習（BERT、GPT-2 使用�
 **做法**：把 query/key 的每兩個維度視為一個 2D 平面上的向量，依位置 $i$ 旋轉角度 $i\theta$：
 
 $$
-R_{\theta, i} = \begin{pmatrix}\cos i\theta & -\sin i\theta \\ \sin i\theta & \cos i\theta\end{pmatrix}, \qquad
-\tilde{q}_i = R_{\theta,i}\, q_i, \quad \tilde{k}_j = R_{\theta,j}\, k_j
+R_{\theta, i} = \begin{pmatrix}\cos i\theta & -\sin i\theta \cr \sin i\theta & \cos i\theta\end{pmatrix}, \qquad
+\tilde{q}_i = R_{\theta,i}\thinspace q_i, \quad \tilde{k}_j = R_{\theta,j}\thinspace k_j
 $$
 
 由於旋轉矩陣滿足 $R_{\theta,i}^\top R_{\theta,j} = R_{\theta, j-i}$：
 
 $$
-\tilde{q}_i^\top \tilde{k}_j = q_i^\top R_{\theta,i}^\top R_{\theta,j}\, k_j = q_i^\top R_{\theta,j-i}\, k_j
+\tilde{q}_i^\top \tilde{k}_j = q_i^\top R_{\theta,i}^\top R_{\theta,j}\thinspace k_j = q_i^\top R_{\theta,j-i}\thinspace k_j
 $$
 
 **只依賴相對位置 $j - i$！** 對 $d$ 維向量，把它切成 $d/2$ 組，每組用不同頻率 $\theta_m = 10000^{-2m/d}$。
@@ -182,13 +182,13 @@ def apply_rope(x, pos):            # x: (..., n, d)，d 為偶數
 在每個位置**獨立地**套用同一個 MLP：
 
 $$
-m_i = \text{FFN}(o_i) = W_2\, \text{ReLU}(W_1 o_i + b_1) + b_2
+m_i = \text{FFN}(o_i) = W_2\thinspace \text{ReLU}(W_1 o_i + b_1) + b_2
 $$
 
 - 通常隱藏層維度 $d_{\text{ff}} = 4d$
 - 直覺：attention 負責「**在位置間搬運資訊**」，FFN 負責「**在每個位置上處理資訊**」
 - 研究（Geva et al. 2021）指出 FFN 像是「鍵值記憶體」，儲存大量事實知識
-- 現代變體：**SwiGLU**（LLaMA）$\text{FFN}(x) = W_2\left(\text{SiLU}(W_1 x) \odot W_3 x\right)$
+- 現代變體：**SwiGLU**（LLaMA） $\text{FFN}(x) = W_2\left(\text{SiLU}(W_1 x) \odot W_3 x\right)$
 
 ### 3.3 問題三：遮罩——不偷看未來
 
@@ -199,7 +199,7 @@ $$
 **聰明做法**：仍然一次算完整個 $n\times n$ 分數矩陣，再把未來位置設為 $-\infty$：
 
 $$
-e_{ij} = \begin{cases} q_i^\top k_j & j \le i \\ -\infty & j > i\end{cases}
+e_{ij} = \begin{cases} q_i^\top k_j & j \le i \cr -\infty & j \gt  i\end{cases}
 $$
 
 softmax 後 $\exp(-\infty) = 0$，未來位置的權重為 0。這個下三角矩陣叫 **causal mask**。
@@ -239,7 +239,7 @@ $$
 再串接並經過輸出投影 $Y \in \mathbb{R}^{d \times d}$：
 
 $$
-\text{output} = [\text{output}_1; \dots; \text{output}_h]\, Y
+\text{output} = [\text{output}_1; \dots; \text{output}_h]\thinspace Y
 $$
 
 **計算量與單頭相同！** 實作時：
@@ -303,7 +303,7 @@ $$
 $\gamma, \beta \in \mathbb{R}^d$ 是可學習的增益與偏差。
 
 - **LayerNorm vs BatchNorm**：BatchNorm 跨 batch 正規化，對變長序列與小 batch 不友善；LayerNorm 只在單一向量內正規化，與 batch 無關
-- **RMSNorm**（LLaMA 等使用）：省略減平均，$\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum x_j^2 + \epsilon}}\odot \gamma$，更快且效果相當
+- **RMSNorm**（LLaMA 等使用）：省略減平均， $\text{RMSNorm}(x) = \frac{x}{\sqrt{\frac{1}{d}\sum x_j^2 + \epsilon}}\odot \gamma$，更快且效果相當
 
 ### 4.5 Pre-Norm vs Post-Norm
 
@@ -331,11 +331,11 @@ x ─┬────────────────────────
 
 翻譯等 seq2seq 任務：encoder 處理源句（雙向），decoder 生成目標句（causal）。Decoder 每個 block 多一個 **cross-attention** 子層：
 
-- **Queries 來自 decoder**：$q_i = Q z_i$（$z_i$ 為 decoder 的隱藏狀態）
-- **Keys 與 values 來自 encoder 的最終輸出** $h_1, \dots, h_n$：$k_j = K h_j$，$v_j = V h_j$
+- **Queries 來自 decoder**： $q_i = Q z_i$（ $z_i$ 為 decoder 的隱藏狀態）
+- **Keys 與 values 來自 encoder 的最終輸出** $h_1, \dots, h_n$： $k_j = K h_j$， $v_j = V h_j$
 
 $$
-\text{output} = \text{softmax}\left(ZQ\,(HK)^\top\right)HV
+\text{output} = \text{softmax}\left(ZQ\thinspace(HK)^\top\right)HV
 $$
 
 這就是第 06 章 Seq2Seq 注意力的直接推廣。
@@ -369,10 +369,10 @@ Decoder block:  [Masked Self-Attn] → [Cross-Attn (Q 來自 decoder, K/V 來自
 Self-attention 要計算所有 $n^2$ 對互動：
 
 $$
-\text{時間 } O(n^2 d), \qquad \text{記憶體 } O(n^2)\;(\text{分數矩陣})
+\text{時間 } O(n^2 d), \qquad \text{記憶體 } O(n^2)\ (\text{分數矩陣})
 $$
 
-RNN 只需 $O(nd^2)$。$n$ 很大（長文件、長影片）時成本很高。
+RNN 只需 $O(nd^2)$。 $n$ 很大（長文件、長影片）時成本很高。
 
 **改良方向**：
 - **線性/稀疏注意力**：Linformer（把序列長度投影到低維）、BigBird（局部 + 全域 + 隨機注意力）、Performer（核近似）——實務上很少在大模型中取代標準注意力
@@ -390,7 +390,7 @@ K_cache = concat(K_cache, k_new); V_cache = concat(V_cache, v_new)
 out_t = softmax(q_t @ K_cache.T / sqrt(d)) @ V_cache     # 只算一列！
 ```
 
-每步計算從 $O(t^2 d)$ 降到 $O(td)$，代價是 KV cache 的記憶體：$2 \times L \times n \times d \times$ batch。
+每步計算從 $O(t^2 d)$ 降到 $O(td)$，代價是 KV cache 的記憶體： $2 \times L \times n \times d \times$ batch。
 
 **減少 KV cache 的架構**：
 - **Multi-Query Attention（MQA）**：所有 head 共用一組 K、V
@@ -401,19 +401,19 @@ out_t = softmax(q_t @ K_cache.T / sqrt(d)) @ V_cache     # 只算一列！
 
 ## 6. 參數量與計算量估算（面試常考）
 
-以 decoder-only Transformer 為例，模型維度 $d$、層數 $L$、詞彙表 $|V|$、$d_{\text{ff}} = 4d$：
+以 decoder-only Transformer 為例，模型維度 $d$、層數 $L$、詞彙表 $|V|$、 $d_{\text{ff}} = 4d$：
 
 | 元件 | 參數量 |
 |---|---|
-| 每層 attention（$W_Q, W_K, W_V, W_O$） | $4d^2$ |
-| 每層 FFN（$W_1, W_2$） | $2 \times d \times 4d = 8d^2$ |
+| 每層 attention（ $W_Q, W_K, W_V, W_O$） | $4d^2$ |
+| 每層 FFN（ $W_1, W_2$） | $2 \times d \times 4d = 8d^2$ |
 | 每層合計（忽略 bias、LN） | $\approx 12d^2$ |
 | 全部 Transformer 層 | $\approx 12Ld^2$ |
 | 詞嵌入 | $\lvert V\rvert d$ |
 
-**例：GPT-2 small**（$L=12, d=768, |V|=50257$）：$12 \times 12 \times 768^2 \approx 85\text{M}$，加上嵌入 $\approx 38.6\text{M}$（及 1024 個位置嵌入），總計約 124M ✅。
+**例：GPT-2 small**（ $L=12, d=768, |V|=50257$）： $12 \times 12 \times 768^2 \approx 85\text{M}$，加上嵌入 $\approx 38.6\text{M}$（及 1024 個位置嵌入），總計約 124M ✅。
 
-**訓練 FLOPs** $\approx 6 \times N \times D$（$N$ 參數量，$D$ 訓練 token 數）：前向 $2ND$、反向 $4ND$。
+**訓練 FLOPs** $\approx 6 \times N \times D$（ $N$ 參數量， $D$ 訓練 token 數）：前向 $2ND$、反向 $4ND$。
 
 ---
 
@@ -503,23 +503,23 @@ NumPy 版（含正確性測試）見 [`code/transformer_numpy.py`](../code/trans
 
 ## 重點整理
 
-- RNN 的問題：$O(n)$ 互動距離、無法平行化 → 改用 self-attention
-- **Self-attention**：$\text{softmax}(QK^\top/\sqrt{d_k})V$，每個詞直接與所有詞互動
+- RNN 的問題： $O(n)$ 互動距離、無法平行化 → 改用 self-attention
+- **Self-attention**： $\text{softmax}(QK^\top/\sqrt{d_k})V$，每個詞直接與所有詞互動
 - 三個必要補丁：**位置編碼**（排列不變性）、**FFN**（非線性）、**causal mask**（不看未來）
 - 四個關鍵改良：**multi-head**、**縮放 $\sqrt{d_k}$**、**殘差連接**、**LayerNorm**
 - 位置編碼演進：正弦 → 可學習絕對 → 相對 → **RoPE**（只依賴相對位置）
 - 三種架構：encoder-only（BERT）、encoder-decoder（T5）、decoder-only（GPT）
-- 缺點：$O(n^2)$；系統最佳化（FlashAttention、KV cache、GQA）是現代 LLM 的關鍵
+- 缺點： $O(n^2)$；系統最佳化（FlashAttention、KV cache、GQA）是現代 LLM 的關鍵
 - 參數量 $\approx 12Ld^2$；訓練 FLOPs $\approx 6ND$
 
 ## 自我檢測
 
 1. 為什麼 self-attention 需要位置編碼？如果拿掉會怎樣？
-2. 證明當 $q, k$ 各分量獨立且變異數為 1 時，$\text{Var}(q^\top k) = d_k$。
+2. 證明當 $q, k$ 各分量獨立且變異數為 1 時， $\text{Var}(q^\top k) = d_k$。
 3. Causal mask 為什麼讓 Transformer 能平行訓練語言模型？
 4. Multi-head attention 的計算量為何與 single-head 相同？
 5. 證明 RoPE 下 $\tilde{q}_i^\top\tilde{k}_j$ 只依賴 $j-i$。
-6. 計算 $L=24$、$d=1024$、$|V| = 50000$ 的 decoder-only Transformer 約有多少參數。
+6. 計算 $L=24$、 $d=1024$、 $|V| = 50000$ 的 decoder-only Transformer 約有多少參數。
 7. KV cache 為什麼能加速推論？它的記憶體成本是多少？
 8. Pre-Norm 為什麼比 Post-Norm 好訓練？
 
@@ -527,10 +527,10 @@ NumPy 版（含正確性測試）見 [`code/transformer_numpy.py`](../code/trans
 <summary>參考答案</summary>
 
 1. Self-attention 是集合運算，對輸入排列等變；拿掉後模型無法區分「狗咬人」與「人咬狗」，只剩詞袋資訊（causal mask 會提供一點隱含的位置訊號，但很弱）。
-2. $\mathbb{E}[q_ik_i] = 0$，$\text{Var}(q_ik_i) = \mathbb{E}[q_i^2]\mathbb{E}[k_i^2] = 1$，各項獨立所以變異數相加為 $d_k$。
+2. $\mathbb{E}[q_ik_i] = 0$， $\text{Var}(q_ik_i) = \mathbb{E}[q_i^2]\mathbb{E}[k_i^2] = 1$，各項獨立所以變異數相加為 $d_k$。
 3. 一次前向就能算出所有位置的預測，每個位置只能看到自己和過去，等價於 $n$ 個獨立的「預測下一個詞」問題，全部用矩陣運算平行完成。
-4. 每個 head 的維度是 $d/h$，$h$ 個 head 的 Q/K/V 投影總參數仍為 $d\times d$；分數計算 $h \times n^2 \times d/h = n^2 d$。
-5. $\tilde{q}_i^\top \tilde{k}_j = q_i^\top R_i^\top R_j k_j$；旋轉矩陣 $R_i^\top = R_{-i}$ 且 $R_{-i}R_j = R_{j-i}$。
+4. 每個 head 的維度是 $d/h$， $h$ 個 head 的 Q/K/V 投影總參數仍為 $d\times d$；分數計算 $h \times n^2 \times d/h = n^2 d$。
+5. $\tilde{q}_ i^\top \tilde{k}_ j = q_i^\top R_i^\top R_j k_j$；旋轉矩陣 $R_i^\top = R_{-i}$ 且 $R_{-i}R_j = R_{j-i}$。
 6. $12 \times 24 \times 1024^2 \approx 302\text{M}$，加嵌入 $50000\times 1024 \approx 51\text{M}$，共約 353M（GPT-2 medium 約 350M）。
 7. 過去 token 的 K/V 不變，快取後每步只需算新 token 的 Q/K/V 與一列注意力；記憶體為 $2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times n \times$ batch $\times$ 每元素位元組數。
 8. Pre-Norm 的殘差路徑是純恆等映射，梯度可以不經任何正規化直接傳到底層；Post-Norm 的每層輸出都經過 LN，深層時梯度容易不穩定，需要 warmup。

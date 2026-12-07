@@ -94,7 +94,7 @@ Frankle & Carbin (2019)：
 
 做法（迭代剪枝）：
 1. 隨機初始化 $\theta_0$，訓練得到 $\theta_j$
-2. 剪掉 $p\%$ 數值最小的權重，得到遮罩 $m$
+2. 剪掉 $p$% 數值最小的權重，得到遮罩 $m$
 3. 把剩下的權重**重設回 $\theta_0$**，重新訓練 $m \odot \theta_0$
 4. 重複
 
@@ -109,7 +109,7 @@ Frankle & Carbin (2019)：
 在每個 Transformer 子層後插入小型瓶頸網路：
 
 $$
-\text{Adapter}(h) = h + W_{\text{up}}\,\text{ReLU}(W_{\text{down}} h), \quad W_{\text{down}}\in\mathbb{R}^{r\times d},\; W_{\text{up}}\in\mathbb{R}^{d\times r},\; r \ll d
+\text{Adapter}(h) = h + W_{\text{up}}\thinspace\text{ReLU}(W_{\text{down}} h), \quad W_{\text{down}}\in\mathbb{R}^{r\times d},\  W_{\text{up}}\in\mathbb{R}^{d\times r},\  r \ll d
 $$
 
 - 只訓練 adapter（及 LayerNorm），凍結原模型
@@ -135,7 +135,7 @@ $$
 對預訓練權重 $W_0 \in \mathbb{R}^{d\times k}$，凍結 $W_0$，把更新量參數化為兩個小矩陣的乘積：
 
 $$
-\boxed{W = W_0 + \Delta W = W_0 + \frac{\alpha}{r}BA}, \qquad B\in\mathbb{R}^{d\times r},\; A\in\mathbb{R}^{r\times k},\; r \ll \min(d, k)
+\boxed{W = W_0 + \Delta W = W_0 + \frac{\alpha}{r}BA}, \qquad B\in\mathbb{R}^{d\times r},\  A\in\mathbb{R}^{r\times k},\  r \ll \min(d, k)
 $$
 
 前向計算：
@@ -153,16 +153,16 @@ $$
 
 #### 關鍵細節
 
-1. **初始化**：$A \sim \mathcal{N}(0, \sigma^2)$，**$B = 0$** → 訓練開始時 $\Delta W = 0$，模型行為與預訓練模型完全相同
+1. **初始化**： $A \sim \mathcal{N}(0, \sigma^2)$，**$B = 0$** → 訓練開始時 $\Delta W = 0$，模型行為與預訓練模型完全相同
 2. **縮放因子 $\alpha / r$**：讓改變 $r$ 時不需要重新調學習率；常見設定 $\alpha = 2r$ 或 $\alpha = 16$
-3. **參數量**：$r(d + k)$ vs 原本 $dk$。例如 $d = k = 4096$、$r = 8$：$65{,}536$ vs $16{,}777{,}216$，**只有 0.39%**
+3. **參數量**： $r(d + k)$ vs 原本 $dk$。例如 $d = k = 4096$、 $r = 8$： $65{,}536$ vs $16{,}777{,}216$，**只有 0.39%**
 4. **套用在哪些層？** 原論文只用在 attention 的 $W_q, W_v$；後續研究發現**套用在所有線性層（包含 MLP）效果更好**
-5. **零推論延遲**：部署時可把 $BA$ **合併**回 $W_0$：$W = W_0 + \frac{\alpha}{r}BA$，與原模型結構完全相同
+5. **零推論延遲**：部署時可把 $BA$ **合併**回 $W_0$： $W = W_0 + \frac{\alpha}{r}BA$，與原模型結構完全相同
 6. **任務切換**：只需儲存/交換小小的 $A, B$（幾 MB）；可同時服務多個 LoRA（如 S-LoRA、Punica）
 
 #### 為什麼低秩就夠？
 
-原論文的實驗：GPT-3 175B 上，$r = 1$ 或 $2$ 就已經有不錯表現；$\Delta W$ 與 $W_0$ 的頂部奇異方向相關但**放大了 $W_0$ 中未被強調的方向**——微調是在「放大預訓練中已存在但不突出的特徵」。
+原論文的實驗：GPT-3 175B 上， $r = 1$ 或 $2$ 就已經有不錯表現； $\Delta W$ 與 $W_0$ 的頂部奇異方向相關但**放大了 $W_0$ 中未被強調的方向**——微調是在「放大預訓練中已存在但不突出的特徵」。
 
 #### 程式碼
 
@@ -243,14 +243,14 @@ Tinker 是 Thinking Machines 推出的微調 API，讓研究者以 LoRA 方式�
 - 適配光譜：zero-shot → few-shot ICL → soft prompt → adapter → LoRA → 全參數微調
 - ICL 對格式敏感；示範主要提供格式與分布資訊；CoT 讓模型逐步推理，大模型才有效
 - 彩票假說：網路中存在可單獨訓練的稀疏子網路 → 適配可能只需低維子空間
-- **LoRA**：$W = W_0 + \frac{\alpha}{r}BA$，$B$ 初始化為 0，可合併、零推論延遲
+- **LoRA**： $W = W_0 + \frac{\alpha}{r}BA$， $B$ 初始化為 0，可合併、零推論延遲
 - QLoRA：4-bit NF4 基礎模型 + LoRA，單卡微調大模型
 - LoRA 套用到所有層（含 MLP）、學習率較大時可接近全參數微調
 
 ## 自我檢測
 
 1. 為什麼 LoRA 的 $B$ 要初始化為 0，而不是 $A$ 和 $B$ 都隨機？
-2. 對 $d = k = 8192$、$r = 16$ 的線性層，LoRA 的參數量是原本的幾 %？
+2. 對 $d = k = 8192$、 $r = 16$ 的線性層，LoRA 的參數量是原本的幾 %？
 3. 為什麼 LoRA 推論時沒有額外延遲，而 Adapter 有？
 4. Prompt tuning 與 Prefix tuning 的差別是什麼？
 5. 為何 zero-shot CoT（"Let's think step by step"）有效？
@@ -260,7 +260,7 @@ Tinker 是 Thinking Machines 推出的微調 API，讓研究者以 LoRA 方式�
 <summary>參考答案</summary>
 
 1. 確保訓練開始時 $\Delta W = BA = 0$，模型與預訓練模型完全相同，不會一開始就破壞預訓練的知識；若兩者都隨機，初始的 $\Delta W$ 是隨機雜訊。（不能兩者都為 0，否則梯度永遠為 0。）
-2. $r(d+k)/(dk) = 16 \times 16384 / 8192^2 \approx 0.39\%$。
+2. $r(d+k)/(dk) = 16 \times 16384 / 8192^2 \approx 0.39$%。
 3. LoRA 的更新是線性的，可以直接加回 $W_0$ 得到同樣大小的權重矩陣；Adapter 中有非線性（ReLU），是串接的額外層，無法合併。
 4. Prompt tuning 只在輸入嵌入層前加可學習向量；Prefix tuning 在每一層的 K/V 前都加，影響更直接、參數更多。
 5. 引導模型產生中間推理步驟，等於給模型更多計算（更多 token）來處理問題，並模仿預訓練資料中「逐步解題」的文本分布。

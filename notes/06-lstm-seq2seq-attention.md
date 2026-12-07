@@ -17,7 +17,7 @@
 
 ### 1.1 直覺
 
-BPTT 時，$\partial J^{(t)}/\partial h^{(1)}$ 要經過連乘：
+BPTT 時， $\partial J^{(t)}/\partial h^{(1)}$ 要經過連乘：
 
 $$
 \frac{\partial J^{(t)}}{\partial h^{(1)}} = \frac{\partial J^{(t)}}{\partial h^{(t)}} \prod_{k=2}^{t}\frac{\partial h^{(k)}}{\partial h^{(k-1)}}
@@ -33,15 +33,15 @@ $$
 \frac{\partial h^{(t)}}{\partial h^{(t-1)}} = \text{diag}\left(\sigma'(\cdot)\right) W_h
 $$
 
-先忽略非線性（$\sigma$ 為恆等函數），則
+先忽略非線性（ $\sigma$ 為恆等函數），則
 
 $$
-\frac{\partial J^{(i)}}{\partial h^{(j)}} = \frac{\partial J^{(i)}}{\partial h^{(i)}} W_h^{\,\ell}, \quad \ell = i - j
+\frac{\partial J^{(i)}}{\partial h^{(j)}} = \frac{\partial J^{(i)}}{\partial h^{(i)}} W_h^{\thinspace\ell}, \quad \ell = i - j
 $$
 
-將 $W_h$ 做特徵分解，$W_h = \sum_k \lambda_k q_k q_k^\top$（假設可對角化且特徵向量正交）。若所有 $|\lambda_k| < 1$，$W_h^{\ell}$ 隨 $\ell$ **指數衰減** → 梯度消失。
+將 $W_h$ 做特徵分解， $W_h = \sum_k \lambda_k q_k q_k^\top$（假設可對角化且特徵向量正交）。若所有 $|\lambda_k| \lt  1$， $W_h^{\ell}$ 隨 $\ell$ **指數衰減** → 梯度消失。
 
-加入非線性後，Pascanu et al. (2013) 證明：若 $W_h$ 的最大奇異值 $< 1/\gamma$（$\gamma$ 為 $|\sigma'|$ 的上界，sigmoid 為 1/4、tanh 為 1），則梯度會消失；反之則可能爆炸。
+加入非線性後，Pascanu et al. (2013) 證明：若 $W_h$ 的最大奇異值 $\lt  1/\gamma$（ $\gamma$ 為 $|\sigma'|$ 的上界，sigmoid 為 1/4、tanh 為 1），則梯度會消失；反之則可能爆炸。
 
 ### 1.3 為什麼梯度消失是問題？
 
@@ -55,7 +55,7 @@ $$
 另一個例子（主謂一致）：
 > The **writer** of the books **is**/are ...
 
-語法上正確的是 "is"（主語是 writer），但近處的 "books" 會誤導模型選 "are"——RNN LM 傾向學到**序列近鄰（sequential recency）**而非**句法近鄰（syntactic recency）**。
+語法上正確的是 "is"（主語是 writer），但近處的 "books" 會誤導模型選 "are"——RNN LM 傾向學到**序列近鄰**（sequential recency）而非**句法近鄰（syntactic recency）**。
 
 ### 1.4 梯度爆炸與梯度裁剪
 
@@ -64,7 +64,7 @@ $$
 **梯度裁剪（Gradient Clipping）**：若梯度範數超過閾值，就等比例縮小：
 
 $$
-\text{if } \|g\| > \text{threshold}: \quad g \leftarrow \frac{\text{threshold}}{\|g\|}\, g
+\text{if } \Vert g\Vert \gt  \text{threshold}: \quad g \leftarrow \frac{\text{threshold}}{\Vert g\Vert}\thinspace g
 $$
 
 **方向不變，只縮小步伐。** PyTorch：`torch.nn.utils.clip_grad_norm_(params, max_norm=1.0)`。
@@ -77,7 +77,7 @@ $$
 
 ### 2.1 核心想法
 
-Hochreiter & Schmidhuber (1997) 提出：除了隱藏狀態 $h^{(t)}$，再加一個**細胞狀態（cell state）** $c^{(t)}$ 作為「長期記憶」。透過三個**閘門（gate）**控制資訊的讀、寫、擦除。
+Hochreiter & Schmidhuber (1997) 提出：除了隱藏狀態 $h^{(t)}$，再加一個**細胞狀態（cell state）** $c^{(t)}$ 作為「長期記憶」。透過三個**閘門**（gate）控制資訊的讀、寫、擦除。
 
 ### 2.2 方程式
 
@@ -85,11 +85,11 @@ Hochreiter & Schmidhuber (1997) 提出：除了隱藏狀態 $h^{(t)}$，再加�
 
 $$
 \begin{aligned}
-f^{(t)} &= \sigma\left(W_f h^{(t-1)} + U_f x^{(t)} + b_f\right) & \text{遺忘閘（forget gate）} \\
-i^{(t)} &= \sigma\left(W_i h^{(t-1)} + U_i x^{(t)} + b_i\right) & \text{輸入閘（input gate）} \\
-o^{(t)} &= \sigma\left(W_o h^{(t-1)} + U_o x^{(t)} + b_o\right) & \text{輸出閘（output gate）} \\
-\tilde{c}^{(t)} &= \tanh\left(W_c h^{(t-1)} + U_c x^{(t)} + b_c\right) & \text{候選新內容} \\
-c^{(t)} &= f^{(t)} \odot c^{(t-1)} + i^{(t)} \odot \tilde{c}^{(t)} & \text{擦除舊的 + 寫入新的} \\
+f^{(t)} &= \sigma\left(W_f h^{(t-1)} + U_f x^{(t)} + b_f\right) & \text{遺忘閘（forget gate）} \cr
+i^{(t)} &= \sigma\left(W_i h^{(t-1)} + U_i x^{(t)} + b_i\right) & \text{輸入閘（input gate）} \cr
+o^{(t)} &= \sigma\left(W_o h^{(t-1)} + U_o x^{(t)} + b_o\right) & \text{輸出閘（output gate）} \cr
+\tilde{c}^{(t)} &= \tanh\left(W_c h^{(t-1)} + U_c x^{(t)} + b_c\right) & \text{候選新內容} \cr
+c^{(t)} &= f^{(t)} \odot c^{(t-1)} + i^{(t)} \odot \tilde{c}^{(t)} & \text{擦除舊的 + 寫入新的} \cr
 h^{(t)} &= o^{(t)} \odot \tanh c^{(t)} & \text{讀出部分記憶}
 \end{aligned}
 $$
@@ -105,7 +105,7 @@ $$
 關鍵在**細胞狀態的加法更新**：
 
 $$
-\frac{\partial c^{(t)}}{\partial c^{(t-1)}} = \text{diag}(f^{(t)}) \;(\text{忽略經過閘門的間接路徑})
+\frac{\partial c^{(t)}}{\partial c^{(t-1)}} = \text{diag}(f^{(t)}) \ (\text{忽略經過閘門的間接路徑})
 $$
 
 - 若遺忘閘 $f \approx 1$、輸入閘 $i \approx 0$，資訊可以**原封不動地傳遞很多步**——形成一條「梯度高速公路」
@@ -118,7 +118,7 @@ $$
 ### 2.4 這個想法的推廣：殘差連接
 
 「加法路徑讓梯度直通」的想法不限於 RNN：
-- **ResNet** 的殘差連接（skip connection）：$h^{(l+1)} = h^{(l)} + F(h^{(l)})$
+- **ResNet** 的殘差連接（skip connection）： $h^{(l+1)} = h^{(l)} + F(h^{(l)})$
 - **DenseNet**：每層連接到之後所有層
 - **Highway Network**：用閘門控制的殘差連接（受 LSTM 啟發）
 - **Transformer** 中的每個子層都有殘差連接（第 07 章）
@@ -131,9 +131,9 @@ Cho et al. (2014) 提出的簡化版，沒有獨立的細胞狀態：
 
 $$
 \begin{aligned}
-u^{(t)} &= \sigma\left(W_u h^{(t-1)} + U_u x^{(t)} + b_u\right) & \text{更新閘（update gate）} \\
-r^{(t)} &= \sigma\left(W_r h^{(t-1)} + U_r x^{(t)} + b_r\right) & \text{重置閘（reset gate）} \\
-\tilde{h}^{(t)} &= \tanh\left(W_h (r^{(t)} \odot h^{(t-1)}) + U_h x^{(t)} + b_h\right) \\
+u^{(t)} &= \sigma\left(W_u h^{(t-1)} + U_u x^{(t)} + b_u\right) & \text{更新閘（update gate）} \cr
+r^{(t)} &= \sigma\left(W_r h^{(t-1)} + U_r x^{(t)} + b_r\right) & \text{重置閘（reset gate）} \cr
+\tilde{h}^{(t)} &= \tanh\left(W_h (r^{(t)} \odot h^{(t-1)}) + U_h x^{(t)} + b_h\right) \cr
 h^{(t)} &= (1 - u^{(t)}) \odot h^{(t-1)} + u^{(t)} \odot \tilde{h}^{(t)}
 \end{aligned}
 $$
@@ -150,8 +150,8 @@ $$
 
 $$
 \begin{aligned}
-\overrightarrow{h}^{(t)} &= \text{RNN}_{\text{FW}}(\overrightarrow{h}^{(t-1)}, x^{(t)}) \\
-\overleftarrow{h}^{(t)} &= \text{RNN}_{\text{BW}}(\overleftarrow{h}^{(t+1)}, x^{(t)}) \\
+\overrightarrow{h}^{(t)} &= \text{RNN}_{\text{FW}}(\overrightarrow{h}^{(t-1)}, x^{(t)}) \cr
+\overleftarrow{h}^{(t)} &= \text{RNN}_{\text{BW}}(\overleftarrow{h}^{(t+1)}, x^{(t)}) \cr
 h^{(t)} &= [\overrightarrow{h}^{(t)}; \overleftarrow{h}^{(t)}]
 \end{aligned}
 $$
@@ -174,7 +174,7 @@ $$
 | 時期 | 方法 |
 |---|---|
 | 1950s | 規則式、雙語字典（冷戰時期的俄英翻譯） |
-| 1990s–2010s | **統計機器翻譯（SMT）**：$\arg\max_y P(x\mid y)P(y)$，翻譯模型 + 語言模型；需學「對齊（alignment）」；系統極其複雜、大量特徵工程 |
+| 1990s–2010s | **統計機器翻譯（SMT）**： $\arg\max_y P(x\mid y)P(y)$，翻譯模型 + 語言模型；需學「對齊（alignment）」；系統極其複雜、大量特徵工程 |
 | 2014– | **神經機器翻譯（NMT）**：單一端到端神經網路 |
 | 2016 | Google Translate 從 SMT 改為 NMT——SMT 系統由數百位工程師花多年打造，NMT 由少數工程師幾個月就超越 |
 | 2017– | Transformer 成為主流（第 07 章） |
@@ -208,7 +208,7 @@ il  a  m'  entarté   →  h_enc  →  <START>  he  hit  me  with  a  pie
 Seq2Seq 直接建模：
 
 $$
-P(y \mid x) = P(y_1 \mid x)\, P(y_2 \mid y_1, x) \cdots P(y_T \mid y_1, \dots, y_{T-1}, x)
+P(y \mid x) = P(y_1 \mid x)\thinspace P(y_2 \mid y_1, x) \cdots P(y_T \mid y_1, \dots, y_{T-1}, x)
 $$
 
 **應用**：翻譯、摘要、對話、程式碼生成、剖析（把樹線性化）……
@@ -218,7 +218,7 @@ $$
 端到端訓練，損失為目標句每個位置的負對數機率平均（teacher forcing）：
 
 $$
-J = \frac{1}{T}\sum_{t=1}^{T} -\log P(y_t \mid y_{<t}, x)
+J = \frac{1}{T}\sum_{t=1}^{T} -\log P(y_t \mid y_{\lt t}, x)
 $$
 
 梯度一路反向傳播到編碼器。
@@ -265,7 +265,7 @@ $$
 **長度正規化**：長句子分數天生較低（加了更多負數），所以最後用
 
 $$
-\frac{1}{t}\sum_{i=1}^{t}\log P_{\text{LM}}(y_i \mid y_{<i}, x)
+\frac{1}{t}\sum_{i=1}^{t}\log P_{\text{LM}}(y_i \mid y_{\lt i}, x)
 $$
 
 選出最佳結果。
@@ -283,7 +283,7 @@ $$
 $$
 
 - $p_n$：**修正後的 n-gram 精確率**（每個 n-gram 的計數以其在參考翻譯中出現次數為上限，避免 "the the the the" 拿高分）
-- **簡短懲罰（Brevity Penalty）**：$\text{BP} = \min\left(1, \exp\left(1 - \frac{\text{ref\_len}}{\text{cand\_len}}\right)\right)$，避免只輸出很短的高精確率句子
+- **簡短懲罰（Brevity Penalty）**： $\text{BP} = \min\left(1, \exp\left(1 - \frac{\text{ref\_len}}{\text{cand\_len}}\right)\right)$，避免只輸出很短的高精確率句子
 
 **限制**：一個句子有很多種正確翻譯，好的翻譯也可能因用詞與參考不同而得低分。BLEU 在語料層級有用，單句層級不可靠。
 
@@ -323,7 +323,7 @@ $$
 
 ### 9.3 注意力的一般定義
 
-> 給定一組**值（values）**向量與一個**查詢（query）**向量，注意力根據查詢計算值的**加權和**。
+> 給定一組**值**（values）向量與一個**查詢**（query）向量，注意力根據查詢計算值的**加權和**。
 
 - 加權和是值中資訊的**選擇性摘要**，查詢決定要聚焦在哪些值上
 - 注意力是一種從任意集合（值）中取得**固定大小表示**的方法
@@ -354,10 +354,10 @@ $$
 
 W25 的 A3 要求實作 Cherokee/Chinese→English 等語言對的 NMT（不同年份語言對不同；Subword 以 SentencePiece 切分）。典型架構：
 
-- **Encoder**：雙向 LSTM。初始解碼器狀態由編碼器最後的前後向狀態串接後經線性投影：$h_0^{\text{dec}} = W_h[\overleftarrow{h_1^{\text{enc}}}; \overrightarrow{h_m^{\text{enc}}}]$、$c_0^{\text{dec}}$ 同理
-- **Decoder**：LSTMCell，每步輸入 $\bar{y}_t = [y_t; o_{t-1}]$（詞向量串接上一步的 combined output，稱為 **input feeding**）
+- **Encoder**：雙向 LSTM。初始解碼器狀態由編碼器最後的前後向狀態串接後經線性投影： $h_0^{\text{dec}} = W_h[\overleftarrow{h_1^{\text{enc}}}; \overrightarrow{h_m^{\text{enc}}}]$、 $c_0^{\text{dec}}$ 同理
+- **Decoder**：LSTMCell，每步輸入 $\bar{y}_ t = [y_t; o_{t-1}]$（詞向量串接上一步的 combined output，稱為 **input feeding**）
 - **Attention**：乘法注意力 $e_{t,i} = (h_t^{\text{dec}})^\top W_{\text{attProj}} h_i^{\text{enc}}$
-- **Combined output**：$u_t = [a_t; h_t^{\text{dec}}]$，$v_t = W_u u_t$，$o_t = \text{dropout}(\tanh(v_t))$，$P_t = \text{softmax}(W_{\text{vocab}} o_t)$
+- **Combined output**： $u_t = [a_t; h_t^{\text{dec}}]$， $v_t = W_u u_t$， $o_t = \text{dropout}(\tanh(v_t))$， $P_t = \text{softmax}(W_{\text{vocab}} o_t)$
 - **Masking**：padding 位置的注意力分數設為 $-\infty$，避免注意到 `<pad>`
 
 ```python
@@ -387,7 +387,7 @@ a_t = torch.bmm(alpha_t.unsqueeze(1), enc_hiddens).squeeze(1)            # (B, 2
 2. 寫出 LSTM 細胞狀態的更新式，並解釋為何它有助於長距離依存。
 3. 雙向 RNN 能用於語言模型嗎？為什麼？
 4. Beam search 中為何需要長度正規化？
-5. 若注意力分數使用 $s^\top W h_i$，$s \in \mathbb{R}^{d_1}$，$h_i \in \mathbb{R}^{d_2}$，$W$ 的形狀為何？為什麼降秩版本更有效率？
+5. 若注意力分數使用 $s^\top W h_i$， $s \in \mathbb{R}^{d_1}$， $h_i \in \mathbb{R}^{d_2}$， $W$ 的形狀為何？為什麼降秩版本更有效率？
 6. BLEU 為何需要「修正的」n-gram 精確率與簡短懲罰？
 
 <details>
@@ -397,7 +397,7 @@ a_t = torch.bmm(alpha_t.unsqueeze(1), enc_hiddens).squeeze(1)            # (B, 2
 2. $c^{(t)} = f^{(t)}\odot c^{(t-1)} + i^{(t)}\odot\tilde{c}^{(t)}$。加法結構讓 $\partial c^{(t)}/\partial c^{(t-1)} \approx \text{diag}(f^{(t)})$，當 $f\approx 1$ 時梯度幾乎不衰減。
 3. 不行。語言模型預測下一個詞時不能看到未來的詞，否則等於偷看答案。
 4. 每多一個詞就加上一個負的對數機率，長句分數必然較低，不正規化會偏好過短的翻譯。
-5. $W \in \mathbb{R}^{d_1\times d_2}$；降秩版本 $U \in \mathbb{R}^{k\times d_1}$、$V\in\mathbb{R}^{k\times d_2}$，$k \ll d_1, d_2$，參數量與計算量從 $d_1 d_2$ 降到 $k(d_1 + d_2)$。
+5. $W \in \mathbb{R}^{d_1\times d_2}$；降秩版本 $U \in \mathbb{R}^{k\times d_1}$、 $V\in\mathbb{R}^{k\times d_2}$， $k \ll d_1, d_2$，參數量與計算量從 $d_1 d_2$ 降到 $k(d_1 + d_2)$。
 6. 不修正的話，重複輸出常見詞（如 "the the the"）可得到滿分精確率；不加簡短懲罰的話，只輸出少數有把握的詞即可得到高精確率。
 
 </details>

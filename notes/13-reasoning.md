@@ -6,7 +6,7 @@
 ## 學習目標
 
 - 理解 Chain-of-Thought 與 Self-Consistency
-- 區分**結果獎勵模型（ORM）**與**過程獎勵模型（PRM）**
+- 區分**結果獎勵模型**（ORM）與**過程獎勵模型（PRM）**
 - 理解 **test-time compute scaling**：用推論時的計算換取更好表現
 - **掌握 GRPO 演算法**與 DeepSeek-R1 的訓練流程
 - 了解 DAPO 等改良，以及 speculative decoding 等推論加速
@@ -44,7 +44,7 @@
 
 直覺：正確的推理路徑往往殊途同歸到同一個答案；錯誤的路徑則各錯各的。
 - 在 GSM8K 上比單一 CoT 再提升 ~17%（PaLM 540B）
-- 數學形式上是對推理路徑 $r$ 做邊際化：$\arg\max_a \sum_r p(r, a\mid x)$ 的近似
+- 數學形式上是對推理路徑 $r$ 做邊際化： $\arg\max_a \sum_r p(r, a\mid x)$ 的近似
 
 ### 2.3 其他推理時的搜尋方法
 
@@ -125,19 +125,19 @@ OpenAI o1（2024）展示：**RL 訓練計算**與**推論時思考時間**兩�
 
 DeepSeekMath（Shao et al. 2024）提出，DeepSeek-R1 使用。**核心改動：不需要價值模型（critic）**。
 
-對每個問題 $q$，從舊策略取樣一組 $G$ 個回答 $\{o_1, \dots, o_G\}$，得到獎勵 $\{r_1, \dots, r_G\}$，用**組內標準化**計算 advantage：
+對每個問題 $q$，從舊策略取樣一組 $G$ 個回答 $\lbrace o_1, \dots, o_G\rbrace$，得到獎勵 $\lbrace r_1, \dots, r_G\rbrace$，用**組內標準化**計算 advantage：
 
 $$
-\hat{A}_i = \frac{r_i - \text{mean}(\{r_1, \dots, r_G\})}{\text{std}(\{r_1, \dots, r_G\})}
+\hat{A}_i = \frac{r_i - \text{mean}(\lbrace r_1, \dots, r_G\rbrace)}{\text{std}(\lbrace r_1, \dots, r_G\rbrace)}
 $$
 
 該回答中每個 token 都用同一個 $\hat{A}_i$。目標函數（PPO 風格的裁剪 + KL 懲罰）：
 
 $$
-\mathcal{J}_{\text{GRPO}}(\theta) = \mathbb{E}\left[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\min\Big(\rho_{i,t}\hat{A}_i,\; \text{clip}(\rho_{i,t}, 1-\epsilon, 1+\epsilon)\hat{A}_i\Big) - \beta D_{\mathrm{KL}}(\pi_\theta \| \pi_{\text{ref}})\right]
+\mathcal{J}_{\text{GRPO}}(\theta) = \mathbb{E}\left[\frac{1}{G}\sum_{i=1}^{G}\frac{1}{|o_i|}\sum_{t=1}^{|o_i|}\min\Big(\rho_{i,t}\hat{A}_i,\  \text{clip}(\rho_{i,t}, 1-\epsilon, 1+\epsilon)\hat{A}_i\Big) - \beta D_{\mathrm{KL}}(\pi_\theta \Vert \pi_{\text{ref}})\right]
 $$
 
-其中 $\rho_{i,t} = \frac{\pi_\theta(o_{i,t}\mid q, o_{i,<t})}{\pi_{\theta_{\text{old}}}(o_{i,t}\mid q, o_{i,<t})}$ 是重要性比值。
+其中 $\rho_{i,t} = \frac{\pi_\theta(o_{i,t}\mid q, o_{i,\lt t})}{\pi_{\theta_{\text{old}}}(o_{i,t}\mid q, o_{i,\lt t})}$ 是重要性比值。
 
 **直覺**：同一題的多個回答互相比較——比平均好的回答被強化，比平均差的被抑制。組平均就是 baseline，不需要另外學價值函數。
 
@@ -191,7 +191,7 @@ ByteDance Seed 團隊開源的大規模 RL 系統，指出 GRPO 的幾個問題�
 
 | 技巧 | 問題 | 做法 |
 |---|---|---|
-| **Clip-Higher** | 對稱裁剪限制低機率 token 的提升 → **熵崩潰（entropy collapse）**，探索不足 | 解耦上下界：$\epsilon_{\text{low}} = 0.2$、$\epsilon_{\text{high}} = 0.28$ |
+| **Clip-Higher** | 對稱裁剪限制低機率 token 的提升 → **熵崩潰（entropy collapse）**，探索不足 | 解耦上下界： $\epsilon_{\text{low}} = 0.2$、 $\epsilon_{\text{high}} = 0.28$ |
 | **Dynamic Sampling** | 一組回答全對或全錯時 advantage 全為 0 → 無梯度，浪費計算 | 過濾掉這些組，持續取樣直到 batch 填滿有效樣本 |
 | **Token-Level Policy Gradient Loss** | GRPO 先在序列內平均再跨序列平均，**長回答中每個 token 權重較低** | 改為在所有 token 上直接平均 |
 | **Overlong Reward Shaping** | 被截斷的過長回答直接給負獎勵會引入雜訊 | 對超長回答使用軟性長度懲罰 |
@@ -212,7 +212,7 @@ ByteDance Seed 團隊開源的大規模 RL 系統，指出 GRPO 的幾個問題�
 推理模型產生大量 token，推論成本很高。**Speculative decoding**（Leviathan et al. 2023）在**不改變輸出分布**的前提下加速：
 
 1. 用小而快的**草稿模型（draft model）** $q$ 自迴歸地產生 $\gamma$ 個候選 token
-2. 用大模型（目標模型）$p$ **一次前向**平行計算這 $\gamma$ 個位置的機率
+2. 用大模型（目標模型） $p$ **一次前向**平行計算這 $\gamma$ 個位置的機率
 3. 從左到右逐一驗證：對候選 token $x$，以機率 $\min\left(1, \frac{p(x)}{q(x)}\right)$ 接受
 4. 第一個被拒絕的位置，從修正分布 $\text{norm}(\max(0, p - q))$ 重新取樣，之後的候選全部丟棄
 

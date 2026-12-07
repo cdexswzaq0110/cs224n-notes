@@ -132,7 +132,7 @@ w i d es t _ : 3
 | 演算法 | 選擇合併/保留的準則 | 使用模型 |
 |---|---|---|
 | **BPE** | 合併**頻率**最高的相鄰對 | GPT 系列、LLaMA、RoBERTa |
-| **WordPiece** | 合併使語料**概似增加最多**的對：$\frac{\text{freq}(ab)}{\text{freq}(a)\,\text{freq}(b)}$；非詞首片段加 `##` 前綴 | BERT、DistilBERT |
+| **WordPiece** | 合併使語料**概似增加最多**的對： $\frac{\text{freq}(ab)}{\text{freq}(a)\thinspace\text{freq}(b)}$；非詞首片段加 `##` 前綴 | BERT、DistilBERT |
 | **Unigram LM** | 從大詞彙表開始，**逐步刪除**對概似影響最小的 token；可產生多種切分並取樣（subword regularization） | T5、ALBERT、XLNet（透過 SentencePiece） |
 
 **SentencePiece**（Kudo & Richardson 2018）：把空白也當作一般字元（用 `▁` 表示），直接在原始文字上訓練，**不需要預先斷詞**——對中文、日文等語言特別方便。支援 BPE 與 Unigram。
@@ -204,10 +204,10 @@ XLM-R 論文的發現：
 高資源語言（英文）資料量可能是低資源語言的數千倍。訓練時以**溫度取樣**平衡：
 
 $$
-q_i = \frac{p_i^\alpha}{\sum_j p_j^\alpha}, \quad p_i = \frac{n_i}{\sum_k n_k}, \quad \alpha < 1\;(\text{如 } 0.3)
+q_i = \frac{p_i^\alpha}{\sum_j p_j^\alpha}, \quad p_i = \frac{n_i}{\sum_k n_k}, \quad \alpha \lt  1\ (\text{如 } 0.3)
 $$
 
-$\alpha < 1$ 提高低資源語言的取樣比例（又是類似 word2vec 3/4 次方的想法！）。
+$\alpha \lt  1$ 提高低資源語言的取樣比例（又是類似 word2vec 3/4 次方的想法！）。
 
 ---
 

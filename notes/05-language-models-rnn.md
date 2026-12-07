@@ -63,7 +63,7 @@ $$
 ### 2.3 稀疏性問題（Sparsity）
 
 1. **分子為 0**：「students opened their petri-dishes」從沒出現過 → 機率 0
-   - 解法：**平滑（smoothing）**，例如 add-$\delta$（Laplace）平滑，對每個詞的計數加上小值 $\delta$
+   - 解法：**平滑（smoothing）**，例如 add- $\delta$（Laplace）平滑，對每個詞的計數加上小值 $\delta$
 2. **分母為 0**：「students opened their」從沒出現過 → 無法計算
    - 解法：**退避（backoff）**，改用 "opened their" 估計
    - 更好的方法：Kneser-Ney smoothing、interpolation
@@ -72,7 +72,7 @@ $$
 
 ### 2.4 儲存問題
 
-需要儲存語料中所有 n-gram 的計數。$n$ 越大、語料越大，模型越大。
+需要儲存語料中所有 n-gram 的計數。 $n$ 越大、語料越大，模型越大。
 
 ### 2.5 用 n-gram 生成文字
 
@@ -90,8 +90,8 @@ $$
 
 $$
 \begin{aligned}
-e &= [e^{(1)}; e^{(2)}; e^{(3)}; e^{(4)}] & \text{（詞向量串接）} \\
-h &= f(We + b_1) & \text{（隱藏層）} \\
+e &= [e^{(1)}; e^{(2)}; e^{(3)}; e^{(4)}] & \text{（詞向量串接）} \cr
+h &= f(We + b_1) & \text{（隱藏層）} \cr
 \hat{y} &= \text{softmax}(Uh + b_2) \in \mathbb{R}^{|V|} & \text{（輸出分布）}
 \end{aligned}
 $$
@@ -117,8 +117,8 @@ $$
 
 $$
 \begin{aligned}
-e^{(t)} &= E\, x^{(t)} & \text{（詞嵌入）} \\
-h^{(t)} &= \sigma\left(W_h h^{(t-1)} + W_e e^{(t)} + b_1\right) & \text{（隱藏狀態）} \\
+e^{(t)} &= E\thinspace x^{(t)} & \text{（詞嵌入）} \cr
+h^{(t)} &= \sigma\left(W_h h^{(t-1)} + W_e e^{(t)} + b_1\right) & \text{（隱藏狀態）} \cr
 \hat{y}^{(t)} &= \text{softmax}\left(U h^{(t)} + b_2\right) \in \mathbb{R}^{|V|} & \text{（輸出分布）}
 \end{aligned}
 $$
@@ -233,9 +233,9 @@ Karpathy 的著名實驗：在莎士比亞、Linux 原始碼、LaTeX、Obama 演
 |---|---|---|
 | Greedy | 每步取機率最大的詞 | 簡單，但容易重複、無聊 |
 | 純取樣 | 從 $\hat{y}^{(t)}$ 隨機抽樣 | 多樣，但可能產生胡言亂語 |
-| Temperature | 從 $\text{softmax}(z/\tau)$ 取樣 | $\tau<1$ 較保守，$\tau>1$ 較多樣 |
-| Top-$k$ | 只從前 $k$ 個詞中取樣 | 截斷長尾 |
-| Top-$p$（Nucleus） | 只從累積機率達 $p$ 的最小集合中取樣 | 動態截斷，最常用 |
+| Temperature | 從 $\text{softmax}(z/\tau)$ 取樣 | $\tau\lt 1$ 較保守， $\tau\gt 1$ 較多樣 |
+| Top- $k$ | 只從前 $k$ 個詞中取樣 | 截斷長尾 |
+| Top- $p$（Nucleus） | 只從累積機率達 $p$ 的最小集合中取樣 | 動態截斷，最常用 |
 | Beam search | 保留 $k$ 個最佳候選序列 | 用於翻譯等有「正確答案」的任務（第 06 章） |
 
 ---
@@ -324,7 +324,7 @@ PyTorch 內建 `nn.RNN` 以 cuDNN 實作，速度快很多，但自己寫一次�
 ## 重點整理
 
 - 語言模型 = 預測下一個詞的機率分布；可為任何文字指派機率
-- N-gram：馬可夫假設 + 計數；問題是稀疏與儲存，$n$ 不能太大
+- N-gram：馬可夫假設 + 計數；問題是稀疏與儲存， $n$ 不能太大
 - 固定視窗神經 LM：解決稀疏，但視窗太小、權重不共享
 - RNN：同一組權重反覆使用，可處理任意長度；缺點是循環計算慢、長距離資訊難以傳遞
 - 訓練：teacher forcing + 每步交叉熵；BPTT 中重複權重的梯度 = 各步梯度相加
@@ -342,8 +342,8 @@ PyTorch 內建 `nn.RNN` 以 cuDNN 實作，速度快很多，但自己寫一次�
 <summary>參考答案</summary>
 
 1. 可能的 n-gram 數量為 $|V|^n$，呈指數增長；語料固定時，絕大多數長 n-gram 從未出現，分子或分母為 0 的情況激增。
-2. 視窗中不同位置的詞乘上 $W$ 中不同的權重區塊，學到「第 1 個位置的 cat」的知識無法轉移到「第 3 個位置的 cat」。RNN 每步使用相同的 $W_e$、$W_h$。
-3. 把 $W_h$ 視為每一步各有一份複本 $W_h^{(i)}$，但都等於 $W_h$。多變數鏈鎖律：$\frac{\partial J}{\partial W_h} = \sum_i \frac{\partial J}{\partial W_h^{(i)}}\frac{\partial W_h^{(i)}}{\partial W_h} = \sum_i \frac{\partial J}{\partial W_h^{(i)}}$。
+2. 視窗中不同位置的詞乘上 $W$ 中不同的權重區塊，學到「第 1 個位置的 cat」的知識無法轉移到「第 3 個位置的 cat」。RNN 每步使用相同的 $W_e$、 $W_h$。
+3. 把 $W_h$ 視為每一步各有一份複本 $W_h^{(i)}$，但都等於 $W_h$。多變數鏈鎖律： $\frac{\partial J}{\partial W_h} = \sum_i \frac{\partial J}{\partial W_h^{(i)}}\frac{\partial W_h^{(i)}}{\partial W_h} = \sum_i \frac{\partial J}{\partial W_h^{(i)}}$。
 4. 曝光偏差：訓練時只見過真實前綴，推論時遇到自己的錯誤會不知所措、錯誤累積。緩解：scheduled sampling、序列級訓練（如 RL）、更大的模型與資料。
 5. 平均而言，模型在每一步的不確定性相當於在 100 個詞中均勻猜測。
 

@@ -34,11 +34,11 @@
 ### 1.2 內積與餘弦相似度
 
 $$
-u^\top v = \sum_{i=1}^{d} u_i v_i = \|u\|\|v\|\cos\theta
+u^\top v = \sum_{i=1}^{d} u_i v_i = \Vert u\Vert\Vert v\Vert\cos\theta
 $$
 
 $$
-\text{cos\_sim}(u, v) = \frac{u^\top v}{\|u\|\,\|v\|} \in [-1, 1]
+\text{cos\_sim}(u, v) = \frac{u^\top v}{\Vert u\Vert\thinspace\Vert v\Vert} \in [-1, 1]
 $$
 
 - 詞向量的相似度幾乎都用餘弦相似度（第 01、02 章）。
@@ -46,11 +46,11 @@ $$
 
 ### 1.3 矩陣乘法的三種看法
 
-給定 $A \in \mathbb{R}^{m\times n}, B \in \mathbb{R}^{n \times p}$，$C = AB \in \mathbb{R}^{m \times p}$：
+給定 $A \in \mathbb{R}^{m\times n}, B \in \mathbb{R}^{n \times p}$， $C = AB \in \mathbb{R}^{m \times p}$：
 
-1. **內積觀點**：$C_{ij} = a_i^\top b_j$（$A$ 的第 $i$ 列與 $B$ 的第 $j$ 行做內積）
-2. **行的線性組合**：$C$ 的每一行是 $A$ 各行的線性組合，係數來自 $B$ 的對應行
-3. **外積和**：$C = \sum_{k=1}^{n} A_{:,k} B_{k,:}$（rank-1 矩陣的和）——推導梯度時特別好用
+1. **內積觀點**： $C_{ij} = a_i^\top b_j$（ $A$ 的第 $i$ 列與 $B$ 的第 $j$ 行做內積）
+2. **行的線性組合**： $C$ 的每一行是 $A$ 各行的線性組合，係數來自 $B$ 的對應行
+3. **外積和**： $C = \sum_{k=1}^{n} A_{:,k} B_{k,:}$（rank-1 矩陣的和）——推導梯度時特別好用
 
 ### 1.4 特徵分解與 SVD
 
@@ -60,8 +60,8 @@ $$
 X = U \Sigma V^\top
 $$
 
-- $U \in \mathbb{R}^{m\times m}$、$V \in \mathbb{R}^{n \times n}$ 為正交矩陣，$\Sigma$ 對角線上是由大到小的奇異值 $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$。
-- **截斷 SVD（truncated SVD）**：只保留前 $k$ 個奇異值，$X_k = U_k \Sigma_k V_k^\top$ 是 Frobenius 範數下最佳的 rank-$k$ 近似（Eckart–Young 定理）。
+- $U \in \mathbb{R}^{m\times m}$、 $V \in \mathbb{R}^{n \times n}$ 為正交矩陣， $\Sigma$ 對角線上是由大到小的奇異值 $\sigma_1 \ge \sigma_2 \ge \dots \ge 0$。
+- **截斷 SVD（truncated SVD）**：只保留前 $k$ 個奇異值， $X_k = U_k \Sigma_k V_k^\top$ 是 Frobenius 範數下最佳的 rank- $k$ 近似（Eckart–Young 定理）。
 - 在第 02 章會用 SVD 對共現矩陣降維得到詞向量；第 10 章的 LoRA 則是「假設權重更新是低秩的」。
 
 ---
@@ -76,21 +76,21 @@ $$
 P(w_1, \dots, w_T) = \prod_{t=1}^{T} P(w_t \mid w_1, \dots, w_{t-1})
 $$
 
-這是所有**自迴歸語言模型（autoregressive language model）**——從 n-gram、RNN 到 GPT——的共同基礎。差別只在於如何建模 $P(w_t \mid w_{<t})$。
+這是所有**自迴歸語言模型（autoregressive language model）**——從 n-gram、RNN 到 GPT——的共同基礎。差別只在於如何建模 $P(w_t \mid w_{\lt t})$。
 
 ### 2.2 最大概似估計（MLE）
 
 給定資料 $\mathcal{D}$ 與參數 $\theta$，MLE 找
 
 $$
-\theta^* = \arg\max_\theta \prod_{x\in\mathcal{D}} P_\theta(x) = \arg\min_\theta \; -\sum_{x\in \mathcal{D}} \log P_\theta(x)
+\theta^\ast = \arg\max_\theta \prod_{x\in\mathcal{D}} P_\theta(x) = \arg\min_\theta \  -\sum_{x\in \mathcal{D}} \log P_\theta(x)
 $$
 
 取對數有三個好處：連乘變連加、數值較穩定（避免 underflow）、梯度好算。**負對數概似（negative log-likelihood, NLL）就是我們最常最小化的損失函數。**
 
 ### 2.3 Softmax
 
-將任意實數向量（logits）$z \in \mathbb{R}^K$ 轉成機率分布：
+將任意實數向量（logits） $z \in \mathbb{R}^K$ 轉成機率分布：
 
 $$
 \text{softmax}(z)_i = \frac{\exp(z_i)}{\sum_{j=1}^{K}\exp(z_j)}
@@ -98,7 +98,7 @@ $$
 
 性質：
 - 輸出非負且和為 1
-- **平移不變**：$\text{softmax}(z + c\mathbf{1}) = \text{softmax}(z)$。實作時減去 $\max_j z_j$ 防止 overflow：
+- **平移不變**： $\text{softmax}(z + c\mathbf{1}) = \text{softmax}(z)$。實作時減去 $\max_j z_j$ 防止 overflow：
 
 ```python
 def softmax(z):
@@ -107,7 +107,7 @@ def softmax(z):
     return e / e.sum(axis=-1, keepdims=True)
 ```
 
-- **溫度（temperature）**：$\text{softmax}(z/\tau)$。$\tau \to 0$ 趨近 argmax（one-hot），$\tau \to \infty$ 趨近均勻分布。LLM 取樣時的 temperature 參數就是這個。
+- **溫度（temperature）**： $\text{softmax}(z/\tau)$。 $\tau \to 0$ 趨近 argmax（one-hot）， $\tau \to \infty$ 趨近均勻分布。LLM 取樣時的 temperature 參數就是這個。
 
 ### 2.4 交叉熵與 KL 散度
 
@@ -116,22 +116,22 @@ def softmax(z):
 $$
 H(p, q) = -\sum_i p_i \log q_i
 \qquad
-D_{\mathrm{KL}}(p \,\|\, q) = \sum_i p_i \log\frac{p_i}{q_i} = H(p,q) - H(p)
+D_{\mathrm{KL}}(p \thinspace\Vert\thinspace q) = \sum_i p_i \log\frac{p_i}{q_i} = H(p,q) - H(p)
 $$
 
 - 分類問題中 $p$ 是 one-hot（正確類別 $y$），所以交叉熵退化為 $-\log q_y$，也就是 NLL。
 - 因為 $H(p)$ 與模型無關，**最小化交叉熵 ⇔ 最小化 KL 散度**。
-- KL 散度**不對稱**：$D_{\mathrm{KL}}(p\|q) \ne D_{\mathrm{KL}}(q\|p)$。第 09 章 RLHF 中的 KL 懲罰項會再遇到。
+- KL 散度**不對稱**： $D_{\mathrm{KL}}(p\Vert q) \ne D_{\mathrm{KL}}(q\Vert p)$。第 09 章 RLHF 中的 KL 懲罰項會再遇到。
 
 ### 2.5 Softmax + 交叉熵的梯度（必背！）
 
-設 $\hat{y} = \text{softmax}(z)$，$y$ 為 one-hot，$J = -\sum_i y_i \log \hat{y}_i$，則
+設 $\hat{y} = \text{softmax}(z)$， $y$ 為 one-hot， $J = -\sum_i y_i \log \hat{y}_i$，則
 
 $$
 \boxed{\frac{\partial J}{\partial z} = \hat{y} - y}
 $$
 
-**推導**：$J = -z_c + \log\sum_j \exp(z_j)$（$c$ 為正確類別），
+**推導**： $J = -z_c + \log\sum_j \exp(z_j)$（ $c$ 為正確類別），
 
 $$
 \frac{\partial J}{\partial z_i} = -\mathbb{1}[i = c] + \frac{\exp(z_i)}{\sum_j \exp(z_j)} = \hat{y}_i - y_i
@@ -144,7 +144,7 @@ $$
 語言模型的標準評估指標：
 
 $$
-\text{PPL} = \exp\left(-\frac{1}{T}\sum_{t=1}^{T}\log P(w_t \mid w_{<t})\right)
+\text{PPL} = \exp\left(-\frac{1}{T}\sum_{t=1}^{T}\log P(w_t \mid w_{\lt t})\right)
 $$
 
 即平均 NLL 取指數。直覺：模型在每一步「平均在幾個詞之間猶豫」。均勻猜測詞彙表 $|V|$ 個詞時 PPL $= |V|$。
@@ -158,7 +158,7 @@ $$
 | 函數 | 導數 | 形狀 |
 |---|---|---|
 | $f: \mathbb{R}^n \to \mathbb{R}$ | 梯度 $\nabla_x f$ | $n$（與 $x$ 同形） |
-| $f: \mathbb{R}^n \to \mathbb{R}^m$ | Jacobian $\frac{\partial f}{\partial x}$，$J_{ij} = \frac{\partial f_i}{\partial x_j}$ | $m \times n$ |
+| $f: \mathbb{R}^n \to \mathbb{R}^m$ | Jacobian $\frac{\partial f}{\partial x}$， $J_{ij} = \frac{\partial f_i}{\partial x_j}$ | $m \times n$ |
 
 **形狀慣例（shape convention）**：CS224N 規定「損失對參數的梯度與參數同形」，例如 $\frac{\partial J}{\partial W}$ 與 $W$ 同形。這不是嚴格的 Jacobian 慣例，但最方便寫程式。
 
@@ -170,8 +170,8 @@ $$
 | $z = x^\top W$ | $\frac{\partial z}{\partial x} = W^\top$ |
 | $z = x$ | $\frac{\partial z}{\partial x} = I$ |
 | $z = f(x)$（逐元素） | $\frac{\partial z}{\partial x} = \text{diag}(f'(x))$ |
-| $s = u^\top h$ | $\frac{\partial s}{\partial h} = u^\top$、$\frac{\partial s}{\partial u} = h^\top$ |
-| $z = Wx$，已知 $\delta = \frac{\partial J}{\partial z}$ | $\frac{\partial J}{\partial W} = \delta\, x^\top$（外積！） |
+| $s = u^\top h$ | $\frac{\partial s}{\partial h} = u^\top$、 $\frac{\partial s}{\partial u} = h^\top$ |
+| $z = Wx$，已知 $\delta = \frac{\partial J}{\partial z}$ | $\frac{\partial J}{\partial W} = \delta\thinspace x^\top$（外積！） |
 
 ### 3.3 鏈鎖律
 
@@ -179,12 +179,12 @@ $$
 \frac{\partial J}{\partial x} = \frac{\partial J}{\partial z}\frac{\partial z}{\partial x}
 $$
 
-多變數時是 Jacobian 相乘。逐元素函數的 Jacobian 是對角矩陣，所以乘上它等價於逐元素乘：$\delta \odot f'(x)$。**反向傳播就是有系統地套用鏈鎖律**（第 03 章詳細推導）。
+多變數時是 Jacobian 相乘。逐元素函數的 Jacobian 是對角矩陣，所以乘上它等價於逐元素乘： $\delta \odot f'(x)$。**反向傳播就是有系統地套用鏈鎖律**（第 03 章詳細推導）。
 
 ### 3.4 小技巧：用形狀猜梯度
 
 不確定 $\frac{\partial J}{\partial W}$ 怎麼寫時，先寫出各項形狀：
-- $W \in \mathbb{R}^{m\times n}$、$x \in \mathbb{R}^{n}$、$\delta = \partial J/\partial z \in \mathbb{R}^{m}$
+- $W \in \mathbb{R}^{m\times n}$、 $x \in \mathbb{R}^{n}$、 $\delta = \partial J/\partial z \in \mathbb{R}^{m}$
 - 要拼出 $m \times n$，唯一可能是 $\delta x^\top$。
 
 這招叫 **shape matching**，考試與作業都非常好用，但最後要用數值梯度檢查（gradient check）確認。
@@ -207,14 +207,14 @@ Adam 更新式：
 
 $$
 \begin{aligned}
-m_t &= \beta_1 m_{t-1} + (1-\beta_1) g_t \\
-v_t &= \beta_2 v_{t-1} + (1-\beta_2) g_t^2 \\
-\hat{m}_t &= m_t/(1-\beta_1^t), \quad \hat{v}_t = v_t/(1-\beta_2^t) \\
-\theta_t &= \theta_{t-1} - \alpha\, \hat{m}_t/(\sqrt{\hat{v}_t}+\epsilon)
+m_t &= \beta_1 m_{t-1} + (1-\beta_1) g_t \cr
+v_t &= \beta_2 v_{t-1} + (1-\beta_2) g_t^2 \cr
+\hat{m}_t &= m_t/(1-\beta_1^t), \quad \hat{v}_t = v_t/(1-\beta_2^t) \cr
+\theta_t &= \theta_{t-1} - \alpha\thinspace \hat{m}_t/(\sqrt{\hat{v}_t}+\epsilon)
 \end{aligned}
 $$
 
-AdamW 把 weight decay 從梯度中「解耦」出來：$\theta_t \leftarrow \theta_t - \alpha\lambda\theta_{t-1}$。
+AdamW 把 weight decay 從梯度中「解耦」出來： $\theta_t \leftarrow \theta_t - \alpha\lambda\theta_{t-1}$。
 
 ### 4.2 數值梯度檢查
 
@@ -273,18 +273,18 @@ for epoch in range(10):
 
 ## 自我檢測
 
-1. 若 $z \in \mathbb{R}^{K}$，$\text{softmax}(z)$ 的 Jacobian 是什麼？
+1. 若 $z \in \mathbb{R}^{K}$， $\text{softmax}(z)$ 的 Jacobian 是什麼？
 2. 為什麼最小化交叉熵等於最小化 KL 散度？
 3. 一個語言模型在測試集上的平均 NLL 是 3.0（自然對數），它的 perplexity 是多少？
-4. $z = Wx + b$，$W \in \mathbb{R}^{m \times n}$，已知 $\delta = \partial J/\partial z$，求 $\partial J/\partial W$、$\partial J / \partial b$、$\partial J/\partial x$。
+4. $z = Wx + b$， $W \in \mathbb{R}^{m \times n}$，已知 $\delta = \partial J/\partial z$，求 $\partial J/\partial W$、 $\partial J / \partial b$、 $\partial J/\partial x$。
 
 <details>
 <summary>參考答案</summary>
 
 1. $\frac{\partial \hat{y}_i}{\partial z_j} = \hat{y}_i(\mathbb{1}[i=j] - \hat{y}_j)$，矩陣形式為 $\text{diag}(\hat{y}) - \hat{y}\hat{y}^\top$。
-2. $D_{\mathrm{KL}}(p\|q) = H(p,q) - H(p)$，而 $H(p)$ 只與資料有關、不含模型參數。
+2. $D_{\mathrm{KL}}(p\Vert q) = H(p,q) - H(p)$，而 $H(p)$ 只與資料有關、不含模型參數。
 3. $e^{3.0} \approx 20.1$。
-4. $\partial J/\partial W = \delta x^\top$（$m\times n$）、$\partial J/\partial b = \delta$、$\partial J/\partial x = W^\top \delta$。
+4. $\partial J/\partial W = \delta x^\top$（ $m\times n$）、 $\partial J/\partial b = \delta$、 $\partial J/\partial x = W^\top \delta$。
 
 </details>
 

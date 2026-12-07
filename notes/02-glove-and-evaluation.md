@@ -55,7 +55,7 @@ word2vec 掃過語料中的每個視窗做 SGD。問題：
 **解法**：用**截斷 SVD** 降到 $k$ 維（通常 25–1000）：
 
 $$
-X \approx U_k \Sigma_k V_k^\top, \quad \text{詞向量} = U_k \Sigma_k \;(\text{或 } U_k)
+X \approx U_k \Sigma_k V_k^\top, \quad \text{詞向量} = U_k \Sigma_k \ (\text{或 } U_k)
 $$
 
 作業 A1 第一部分就是做這件事：建共現矩陣 → `TruncatedSVD` → 畫 2D 散佈圖。
@@ -63,8 +63,8 @@ $$
 ### 2.3 計數法的改良技巧（Rohde et al. 2005, COALS）
 
 - **處理高頻功能詞**：the、he、has 太常見會主導一切
-  - 對計數取上限：$\min(X, t)$，$t \approx 100$
-  - 取對數：$\log(1 + X)$
+  - 對計數取上限： $\min(X, t)$， $t \approx 100$
+  - 取對數： $\log(1 + X)$
   - 直接忽略功能詞
 - **加權視窗**：距離越近權重越大
 - **用 Pearson 相關係數取代原始計數**，負值設為 0
@@ -76,7 +76,7 @@ $$
 
 PMI 衡量「兩個詞一起出現的次數，比獨立情況下預期的多多少」。
 
-> 📌 Levy & Goldberg (2014) 證明：**Skip-gram with Negative Sampling 隱含地在分解一個平移過的 PMI 矩陣**：$u_o^\top v_c \approx \text{PMI}(c, o) - \log K$。所以計數法與預測法其實非常相近！
+> 📌 Levy & Goldberg (2014) 證明：**Skip-gram with Negative Sampling 隱含地在分解一個平移過的 PMI 矩陣**： $u_o^\top v_c \approx \text{PMI}(c, o) - \log K$。所以計數法與預測法其實非常相近！
 
 ### 2.4 計數法 vs. 預測法比較
 
@@ -112,7 +112,7 @@ $$
 F\big((w_i - w_j)^\top \tilde{w}_k\big) = \frac{P_{ik}}{P_{jk}}
 $$
 
-選 $F = \exp$，得到 $w_i^\top \tilde{w}_k = \log P_{ik} = \log X_{ik} - \log X_i$。把 $\log X_i$ 吸收進偏差項 $b_i$，再為了對稱加上 $\tilde{b}_k$：
+選 $F = \exp$，得到 $w_i^\top \tilde{w}_ k = \log P_{ik} = \log X_{ik} - \log X_i$。把 $\log X_i$ 吸收進偏差項 $b_i$，再為了對稱加上 $\tilde{b}_ k$：
 
 $$
 w_i^\top \tilde{w}_k + b_i + \tilde{b}_k = \log X_{ik}
@@ -127,7 +127,7 @@ $$
 ### 3.3 加權函數 $f$
 
 $$
-f(x) = \begin{cases} (x / x_{\max})^{\alpha} & x < x_{\max} \\ 1 & \text{otherwise}\end{cases}, \quad x_{\max} = 100,\; \alpha = 3/4
+f(x) = \begin{cases} (x / x_{\max})^{\alpha} & x \lt  x_{\max} \cr 1 & \text{otherwise}\end{cases}, \quad x_{\max} = 100,\  \alpha = 3/4
 $$
 
 設計原則：
@@ -159,7 +159,7 @@ $$
 $a : b :: c : ?$，求
 
 $$
-d = \arg\max_i \frac{(x_b - x_a + x_c)^\top x_i}{\|x_b - x_a + x_c\|}
+d = \arg\max_i \frac{(x_b - x_a + x_c)^\top x_i}{\Vert x_b - x_a + x_c\Vert}
 $$
 
 （需排除 $a, b, c$ 本身）。資料集：Google analogy（語意 + 語法類比）、BATS。
@@ -206,7 +206,7 @@ $$
 v_{\text{pike}} = \alpha_1 v_{\text{pike}_1} + \alpha_2 v_{\text{pike}_2} + \alpha_3 v_{\text{pike}_3}, \quad \alpha_i = \frac{f_i}{f_1 + f_2 + f_3}
 $$
 
-$f_i$ 是各義項的頻率。神奇之處：由於高維空間的**稀疏編碼（sparse coding）**理論，可以把各義項從疊加中分離出來！
+$f_i$ 是各義項的頻率。神奇之處：由於高維空間的**稀疏編碼**（sparse coding）理論，可以把各義項從疊加中分離出來！
 
 ### 5.3 現代解法：上下文詞向量
 
@@ -283,7 +283,7 @@ E = E / (np.linalg.norm(E, axis=1, keepdims=True) + 1e-12)   # 正規化後內�
 - 計數法：共現矩陣 + SVD（LSA）、PPMI；快但受高頻詞影響
 - 預測法：word2vec；能學複雜模式但只看局部視窗
 - SGNS ≈ 分解平移的 PMI 矩陣——兩種方法本質相近
-- **GloVe**：共現機率**比值**編碼語意 → 目標 $w_i^\top\tilde{w}_j + b_i + \tilde{b}_j \approx \log X_{ij}$，加權最小平方
+- **GloVe**：共現機率**比值**編碼語意 → 目標 $w_i^\top\tilde{w}_ j + b_i + \tilde{b}_ j \approx \log X_{ij}$，加權最小平方
 - 加權函數 $f(x) = \min(1, (x/x_{\max})^{3/4})$
 - 評估：內在（類比、相似度）vs 外在（NER 等真實任務）
 - 一詞多義：詞向量是各義項的線性疊加；根本解法是上下文詞向量

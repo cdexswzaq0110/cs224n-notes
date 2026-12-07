@@ -58,7 +58,7 @@ $$
 \max_\theta \sum_t \log p_\theta(w_t \mid w_{1:t-1})
 $$
 
-**微調用法 1（分類）**：取最後一個詞的隱藏狀態 $h_T$，接一個新的線性層：$y \sim A h_T + b$，$A, b$ 從零學起，梯度回傳到整個網路。
+**微調用法 1（分類）**：取最後一個詞的隱藏狀態 $h_T$，接一個新的線性層： $y \sim A h_T + b$， $A, b$ 從零學起，梯度回傳到整個網路。
 
 **微調用法 2（生成）**：直接把 decoder 當作生成器，在對話、摘要等任務上繼續做 LM 訓練。
 
@@ -75,7 +75,7 @@ $$
 
 #### GPT-2（2019）
 - 1.5B 參數，WebText（40GB，Reddit 上 karma ≥ 3 的外連網頁）
-- 展示了**零樣本（zero-shot）**能力：不微調，直接用提示做任務
+- 展示了**零樣本**（zero-shot）能力：不微調，直接用提示做任務
 
 #### GPT-3（Brown et al. 2020）與 In-Context Learning
 - 175B 參數，~300B tokens
@@ -89,7 +89,7 @@ plush giraffe => girafe peluche
 cheese =>                        ← 提示
 ```
 
-- 模型越大，few-shot 能力提升越明顯（**湧現（emergence）**的早期觀察）
+- 模型越大，few-shot 能力提升越明顯（**湧現**（emergence）的早期觀察）
 
 ### 2.2 Encoder 預訓練：Masked Language Modeling
 
@@ -163,7 +163,7 @@ BERT 在 GLUE、SQuAD 等 benchmark 上大幅超越先前方法，成為 2018–
 
 ### 3.1 Scaling Laws
 
-**Kaplan et al. (2020)**：語言模型的測試損失與**參數量 $N$**、**資料量 $D$**、**計算量 $C$** 呈**冪律（power law）**關係：
+**Kaplan et al. (2020)**：語言模型的測試損失與**參數量 $N$**、**資料量 $D$**、**計算量 $C$** 呈**冪律**（power law）關係：
 
 $$
 L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) \approx \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad L(C) \approx \left(\frac{C_c}{C}\right)^{\alpha_C}
@@ -257,7 +257,7 @@ W25 的 A4 以 Karpathy 的 minGPT 為基礎（具體內容可能每年調整）
 
 1. 為什麼 BERT 不能直接用標準的從左到右語言模型目標訓練？
 2. BERT 的 80/10/10 遮罩策略各自的目的是什麼？
-3. 計算預算固定為 $C = 6 \times 10^{23}$ FLOPs，依 Chinchilla 法則（$D \approx 20N$），最佳參數量與資料量約為多少？
+3. 計算預算固定為 $C = 6 \times 10^{23}$ FLOPs，依 Chinchilla 法則（ $D \approx 20N$），最佳參數量與資料量約為多少？
 4. 為什麼現代 LLM 會刻意「違反」Chinchilla 最佳比例？
 5. 為什麼 encoder-only 模型不適合生成文字？
 6. 訓練一個 13B 參數的模型（Adam、混合精度），光是參數 + 梯度 + 優化器狀態需要多少記憶體？
@@ -267,9 +267,9 @@ W25 的 A4 以 Karpathy 的 minGPT 為基礎（具體內容可能每年調整）
 
 1. Encoder 是雙向的，每個位置都看得到整個序列（包含要預測的詞），會直接「抄答案」。
 2. `[MASK]`：主要的預測訊號；隨機 token：讓模型不能信任任何輸入詞、必須用上下文驗證；不變：讓模型對真實詞也建立好的表示，減少預訓練與微調的不一致。
-3. $6ND = 6N(20N) = 120N^2 = 6\times 10^{23}$ → $N^2 = 5\times 10^{21}$ → $N \approx 7\times 10^{10}$（70B），$D \approx 1.4\times10^{12}$（1.4T tokens）。正好是 Chinchilla 的設定。
+3. $6ND = 6N(20N) = 120N^2 = 6\times 10^{23}$ → $N^2 = 5\times 10^{21}$ → $N \approx 7\times 10^{10}$（70B）， $D \approx 1.4\times10^{12}$（1.4T tokens）。正好是 Chinchilla 的設定。
 4. Chinchilla 最佳化的是「訓練計算量下的損失」，但模型部署後推論成本與參數量成正比且會被呼叫非常多次；用更多資料訓練較小模型，總成本（訓練 + 推論）更低。
-5. 沒有自迴歸的因果結構，無法自然定義 $p(w_t \mid w_{<t})$；要生成必須反覆遮罩與填空，效率差且品質不佳。
+5. 沒有自迴歸的因果結構，無法自然定義 $p(w_t \mid w_{\lt t})$；要生成必須反覆遮罩與填空，效率差且品質不佳。
 6. $13 \times 10^9 \times 16$ bytes $\approx 208$ GB，需要多張 GPU 搭配 FSDP/ZeRO 切分。
 
 </details>

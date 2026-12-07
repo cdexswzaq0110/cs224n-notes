@@ -50,7 +50,7 @@ Explain the big bang theory to a 6 year old.
 收集大量 **(指令, 回應)** 對，以標準的語言模型損失微調：
 
 $$
-\mathcal{L}_{\text{SFT}} = -\sum_{t \in \text{response}} \log p_\theta(y_t \mid x, y_{<t})
+\mathcal{L}_{\text{SFT}} = -\sum_{t \in \text{response}} \log p_\theta(y_t \mid x, y_{\lt t})
 $$
 
 > ⚠️ 實作細節：**只對回應部分計算損失**，指令（prompt）部分的 token 損失遮掉（label 設為 −100）。
@@ -111,7 +111,7 @@ $$
 P(y_w \succ y_l \mid x) = \frac{\exp(r(x, y_w))}{\exp(r(x, y_w)) + \exp(r(x, y_l))} = \sigma\big(r(x, y_w) - r(x, y_l)\big)
 $$
 
-用偏好資料集 $\mathcal{D} = \{(x, y_w, y_l)\}$ 以最大概似訓練獎勵模型 $r_\phi$：
+用偏好資料集 $\mathcal{D} = \lbrace(x, y_w, y_l)\rbrace$ 以最大概似訓練獎勵模型 $r_\phi$：
 
 $$
 \boxed{\mathcal{L}_{\text{RM}}(\phi) = -\mathbb{E}_{(x, y_w, y_l)\sim\mathcal{D}}\left[\log\sigma\big(r_\phi(x, y_w) - r_\phi(x, y_l)\big)\right]}
@@ -123,7 +123,7 @@ $$
 ### 3.4 RL 目標：最大化獎勵 + KL 懲罰
 
 $$
-\boxed{\max_{\pi_\theta}\; \mathbb{E}_{x\sim\mathcal{D},\, y\sim\pi_\theta(\cdot\mid x)}\left[r_\phi(x, y)\right] - \beta\, D_{\mathrm{KL}}\big(\pi_\theta(\cdot\mid x)\,\|\,\pi_{\text{ref}}(\cdot\mid x)\big)}
+\boxed{\max_{\pi_\theta}\  \mathbb{E}_{x\sim\mathcal{D},\thinspace y\sim\pi_\theta(\cdot\mid x)}\left[r_\phi(x, y)\right] - \beta\thinspace D_{\mathrm{KL}}\big(\pi_\theta(\cdot\mid x)\thinspace\Vert\thinspace\pi_{\text{ref}}(\cdot\mid x)\big)}
 $$
 
 - $\pi_{\text{ref}}$ 通常是 SFT 模型
@@ -135,10 +135,10 @@ $$
 $y$ 是離散取樣，無法直接對 $\theta$ 微分。用 **REINFORCE（log-derivative trick）**：
 
 $$
-\nabla_\theta \mathbb{E}_{y\sim\pi_\theta}[R(y)] = \mathbb{E}_{y\sim\pi_\theta}\left[R(y)\,\nabla_\theta\log\pi_\theta(y)\right]
+\nabla_\theta \mathbb{E}_{y\sim\pi_\theta}[R(y)] = \mathbb{E}_{y\sim\pi_\theta}\left[R(y)\thinspace\nabla_\theta\log\pi_\theta(y)\right]
 $$
 
-**推導**：$\nabla_\theta \sum_y \pi_\theta(y) R(y) = \sum_y R(y)\nabla_\theta\pi_\theta(y) = \sum_y R(y)\pi_\theta(y)\nabla_\theta\log\pi_\theta(y)$。
+**推導**： $\nabla_\theta \sum_y \pi_\theta(y) R(y) = \sum_y R(y)\nabla_\theta\pi_\theta(y) = \sum_y R(y)\pi_\theta(y)\nabla_\theta\log\pi_\theta(y)$。
 
 直覺：**獎勵高的樣本，提高其機率；獎勵低的，降低其機率。**
 
@@ -179,10 +179,10 @@ $$
 可以證明（加上 $\sum_y \pi(y|x)=1$ 的限制用 Lagrange 乘數求解）最佳策略有**封閉解**：
 
 $$
-\pi^*(y\mid x) = \frac{1}{Z(x)}\,\pi_{\text{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right), \qquad Z(x) = \sum_y \pi_{\text{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right)
+\pi^\ast(y\mid x) = \frac{1}{Z(x)}\thinspace\pi_{\text{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right), \qquad Z(x) = \sum_y \pi_{\text{ref}}(y\mid x)\exp\left(\frac{1}{\beta}r(x,y)\right)
 $$
 
-**驗證**：目標可改寫為 $-\beta\, D_{\mathrm{KL}}(\pi \| \pi^*) + \beta\log Z(x)$，而 KL 散度在 $\pi = \pi^*$ 時最小（為 0）。
+**驗證**：目標可改寫為 $-\beta\thinspace D_{\mathrm{KL}}(\pi \Vert \pi^\ast) + \beta\log Z(x)$，而 KL 散度在 $\pi = \pi^\ast$ 時最小（為 0）。
 
 $Z(x)$ 要對所有可能的 $y$ 求和，**無法計算**——這就是為什麼 RLHF 需要用 RL 近似求解。
 
@@ -191,7 +191,7 @@ $Z(x)$ 要對所有可能的 $y$ 求和，**無法計算**——這就是為什�
 對上式取對數並移項：
 
 $$
-r(x, y) = \beta\log\frac{\pi^*(y\mid x)}{\pi_{\text{ref}}(y\mid x)} + \beta\log Z(x)
+r(x, y) = \beta\log\frac{\pi^\ast(y\mid x)}{\pi_{\text{ref}}(y\mid x)} + \beta\log Z(x)
 $$
 
 **獎勵可以用最佳策略與參考策略的對數比值表示！**
@@ -201,23 +201,23 @@ $$
 Bradley–Terry 只用到獎勵的**差值**，而 $\beta\log Z(x)$ 只依賴 $x$，**相減後消掉了**：
 
 $$
-P(y_w \succ y_l\mid x) = \sigma\left(\beta\log\frac{\pi^*(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)} - \beta\log\frac{\pi^*(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\right)
+P(y_w \succ y_l\mid x) = \sigma\left(\beta\log\frac{\pi^\ast(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)} - \beta\log\frac{\pi^\ast(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\right)
 $$
 
 ### 4.4 DPO 損失
 
-用參數化的 $\pi_\theta$ 取代 $\pi^*$，做最大概似：
+用參數化的 $\pi_\theta$ 取代 $\pi^\ast$，做最大概似：
 
 $$
 \boxed{\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x, y_w, y_l)\sim\mathcal{D}}\left[\log\sigma\left(\beta\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)} - \beta\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\right)\right]}
 $$
 
-**「你的語言模型其實就是一個獎勵模型」**：隱含獎勵 $\hat{r}_\theta(x,y) = \beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}$。
+**「你的語言模型其實就是一個獎勵模型」**：隱含獎勵 $\hat{r}_ \theta(x,y) = \beta\log\frac{\pi_\theta(y\mid x)}{\pi_{\text{ref}}(y\mid x)}$。
 
 ### 4.5 DPO 的梯度直覺
 
 $$
-\nabla_\theta\mathcal{L}_{\text{DPO}} = -\beta\,\mathbb{E}\left[\underbrace{\sigma\big(\hat{r}_\theta(x,y_l) - \hat{r}_\theta(x,y_w)\big)}_{\text{隱含獎勵排錯時權重大}}\left(\underbrace{\nabla_\theta\log\pi_\theta(y_w\mid x)}_{\text{提高 } y_w}-\underbrace{\nabla_\theta\log\pi_\theta(y_l\mid x)}_{\text{降低 } y_l}\right)\right]
+\nabla_\theta\mathcal{L}_{\text{DPO}} = -\beta\thinspace\mathbb{E}\left[\underbrace{\sigma\big(\hat{r}_\theta(x,y_l) - \hat{r}_\theta(x,y_w)\big)}_{\text{隱含獎勵排錯時權重大}}\left(\underbrace{\nabla_\theta\log\pi_\theta(y_w\mid x)}_{\text{提高 } y_w}-\underbrace{\nabla_\theta\log\pi_\theta(y_l\mid x)}_{\text{降低 } y_l}\right)\right]
 $$
 
 - 提高好回答的機率、降低壞回答的機率
@@ -301,15 +301,15 @@ def dpo_loss(policy, ref, batch, beta=0.1):
 - **SFT**：在 (指令, 回應) 上做 LM 損失（只算回應部分）；多樣的任務混合很重要；LIMA 顯示少量高品質資料即可教會格式
 - SFT 限制：昂貴、開放式任務無唯一答案、只教模仿不教偏好
 - **RLHF**：Bradley–Terry 獎勵模型 + 帶 KL 懲罰的 RL（PPO）
-- **DPO**：利用 RLHF 最佳解的封閉形式，把獎勵寫成 $\beta\log\frac{\pi}{\pi_{\text{ref}}}$，$Z(x)$ 在差值中消掉 → 簡單的分類損失
+- **DPO**：利用 RLHF 最佳解的封閉形式，把獎勵寫成 $\beta\log\frac{\pi}{\pi_{\text{ref}}}$， $Z(x)$ 在差值中消掉 → 簡單的分類損失
 - 實務問題：獎勵駭客、諂媚；可驗證獎勵的 RL 是推理模型的關鍵
 
 ## 自我檢測
 
 1. 為什麼 SFT 的損失只計算回應部分？
 2. Bradley–Terry 模型中，為什麼獎勵只有差值有意義？
-3. RLHF 目標中的 KL 懲罰項有什麼作用？$\beta$ 太大或太小會怎樣？
-4. 推導 RLHF 的最佳策略 $\pi^*$（提示：把目標寫成 KL 散度的形式）。
+3. RLHF 目標中的 KL 懲罰項有什麼作用？ $\beta$ 太大或太小會怎樣？
+4. 推導 RLHF 的最佳策略 $\pi^\ast$（提示：把目標寫成 KL 散度的形式）。
 5. DPO 推導中，配分函數 $Z(x)$ 為什麼可以消掉？
 6. DPO 是 on-policy 還是 off-policy？這有什麼優缺點？
 
@@ -318,8 +318,8 @@ def dpo_loss(policy, ref, batch, beta=0.1):
 
 1. 我們要教模型「如何回應」，而不是「如何寫出使用者的提示」；把提示也算進去會浪費模型容量在建模提示分布上。
 2. $\sigma(r_w - r_l)$ 中，對所有 $r$ 加上同一常數（甚至加上任何只依賴 $x$ 的函數）都不改變機率。
-3. 防止策略偏離參考模型太遠，避免獎勵駭客並保留語言能力與多樣性。$\beta$ 太大：幾乎不學習；太小：容易獎勵駭客、模式崩潰（mode collapse）。
-4. 目標 $= \mathbb{E}_{\pi}[r - \beta\log\frac{\pi}{\pi_{\text{ref}}}] = -\beta\,\mathbb{E}_\pi\left[\log\frac{\pi}{\pi_{\text{ref}}\exp(r/\beta)}\right] = -\beta\, D_{\mathrm{KL}}(\pi\|\pi^*) + \beta\log Z(x)$，其中 $\pi^* = \pi_{\text{ref}}\exp(r/\beta)/Z$。KL 非負且在 $\pi=\pi^*$ 時為 0，故 $\pi^*$ 為最佳解。
+3. 防止策略偏離參考模型太遠，避免獎勵駭客並保留語言能力與多樣性。 $\beta$ 太大：幾乎不學習；太小：容易獎勵駭客、模式崩潰（mode collapse）。
+4. 目標 $= \mathbb{E}_ {\pi}[r - \beta\log\frac{\pi}{\pi_{\text{ref}}}] = -\beta\thinspace\mathbb{E}_ \pi\left[\log\frac{\pi}{\pi_{\text{ref}}\exp(r/\beta)}\right] = -\beta\thinspace D_{\mathrm{KL}}(\pi\Vert\pi^\ast) + \beta\log Z(x)$，其中 $\pi^\ast = \pi_{\text{ref}}\exp(r/\beta)/Z$。KL 非負且在 $\pi=\pi^\ast$ 時為 0，故 $\pi^\ast$ 為最佳解。
 5. $Z(x)$ 只依賴提示 $x$，在 $r(x,y_w) - r(x,y_l)$ 中兩邊的 $\beta\log Z(x)$ 相減為 0。
 6. Off-policy（使用固定的離線偏好資料）。優點：簡單、穩定、便宜；缺點：資料不是當前策略產生的，分布不匹配，可能無法像線上 RL 那樣持續探索與改進（因此出現 online/iterative DPO）。
 

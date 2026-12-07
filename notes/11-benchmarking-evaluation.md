@@ -53,7 +53,7 @@ $$
 
 ### 2.3 pass@k（程式生成）
 
-對每題取樣 $n$ 個解（$n \ge k$），其中 $c$ 個通過測試。**不偏估計量**：
+對每題取樣 $n$ 個解（ $n \ge k$），其中 $c$ 個通過測試。**不偏估計量**：
 
 $$
 \text{pass@}k = \mathbb{E}_{\text{problems}}\left[1 - \frac{\binom{n-c}{k}}{\binom{n}{k}}\right]
@@ -270,7 +270,7 @@ def eval_mmlu_item(model, tok, question, choices, answer_idx):
 ## 自我檢測
 
 1. 為什麼類別極不平衡時不該只看 accuracy？
-2. 某題取樣 $n = 10$ 個解，$c = 3$ 個正確，計算 pass@1 與 pass@5。
+2. 某題取樣 $n = 10$ 個解， $c = 3$ 個正確，計算 pass@1 與 pass@5。
 3. 列出 LLM-as-a-judge 的三種偏差與對應的緩解方式。
 4. 什麼是資料污染？如何偵測或避免？
 5. pass@k 與 pass^k 有何不同？為什麼 agent 評估更在意後者？
@@ -283,7 +283,7 @@ def eval_mmlu_item(model, tok, question, choices, answer_idx):
 2. pass@1 $= 1 - \binom{7}{1}/\binom{10}{1} = 1 - 7/10 = 0.3$；pass@5 $= 1 - \binom{7}{5}/\binom{10}{5} = 1 - 21/252 \approx 0.917$。
 3. 位置偏差（交換順序各評一次）、冗長偏差（長度控制迴歸、要求評審忽略長度）、自我偏好（使用不同家族的評審模型或多評審投票）。
 4. 測試資料出現在訓練語料中；可用 n-gram 重疊檢查、測試模型能否逐字補完題目、比較原題與改寫題的表現；避免方式為使用訓練截止日期後的新資料或私有測試集。
-5. pass@k：$k$ 次嘗試中**至少一次**成功；pass^k：$k$ 次嘗試**全部**成功。真實部署中 agent 每次都要可靠地完成任務，一致性比偶爾成功重要。
+5. pass@k： $k$ 次嘗試中**至少一次**成功；pass^k： $k$ 次嘗試**全部**成功。真實部署中 agent 每次都要可靠地完成任務，一致性比偶爾成功重要。
 6. 提示格式、few-shot 數量與範例、評分方式（比較 logit vs 生成後解析）、選項 token 的處理（有無空白）等細節不同。
 
 </details>

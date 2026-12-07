@@ -50,7 +50,7 @@ $$
 \text{motel} = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0], \quad \text{hotel} = [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0]
 $$
 
-**致命問題**：任兩個不同詞的 one-hot 向量**正交**，$\text{motel}^\top \text{hotel} = 0$，所以完全沒有「相似度」的概念。而且維度 $|V|$ 可達數十萬到上百萬。
+**致命問題**：任兩個不同詞的 one-hot 向量**正交**， $\text{motel}^\top \text{hotel} = 0$，所以完全沒有「相似度」的概念。而且維度 $|V|$ 可達數十萬到上百萬。
 
 ### 2.3 分布語意（Distributional Semantics）
 
@@ -95,13 +95,13 @@ word2vec（Mikolov et al. 2013）的核心想法：
 對每個位置 $t = 1, \dots, T$，在大小為 $m$ 的視窗內預測上下文詞：
 
 $$
-L(\theta) = \prod_{t=1}^{T} \prod_{\substack{-m \le j \le m \\ j \ne 0}} P(w_{t+j} \mid w_t; \theta)
+L(\theta) = \prod_{t=1}^{T} \prod_{\substack{-m \le j \le m \cr j \ne 0}} P(w_{t+j} \mid w_t; \theta)
 $$
 
 ### 4.2 目標函數（平均負對數概似）
 
 $$
-J(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \sum_{\substack{-m \le j \le m \\ j \ne 0}} \log P(w_{t+j} \mid w_t; \theta)
+J(\theta) = -\frac{1}{T} \sum_{t=1}^{T} \sum_{\substack{-m \le j \le m \cr j \ne 0}} \log P(w_{t+j} \mid w_t; \theta)
 $$
 
 **最小化 $J$ ⇔ 最大化預測準確度。**
@@ -134,16 +134,16 @@ $$
 J_{\text{naive-softmax}}(v_c, o, U) = -\log P(o \mid c) = -u_o^\top v_c + \log \sum_{w \in V}\exp(u_w^\top v_c)
 $$
 
-令 $U = [u_1, u_2, \dots, u_{|V|}] \in \mathbb{R}^{d \times |V|}$（每行是一個上下文向量），$\hat{y} = \text{softmax}(U^\top v_c) \in \mathbb{R}^{|V|}$，$y$ 為正確詞 $o$ 的 one-hot。
+令 $U = [u_1, u_2, \dots, u_{|V|}] \in \mathbb{R}^{d \times |V|}$（每行是一個上下文向量）， $\hat{y} = \text{softmax}(U^\top v_c) \in \mathbb{R}^{|V|}$， $y$ 為正確詞 $o$ 的 one-hot。
 
 ### 5.1 對中心詞向量 $v_c$ 的梯度
 
 $$
 \begin{aligned}
 \frac{\partial J}{\partial v_c}
-&= -u_o + \frac{1}{\sum_{w}\exp(u_w^\top v_c)} \sum_{x \in V} \exp(u_x^\top v_c)\, u_x \\
-&= -u_o + \sum_{x \in V} \underbrace{\frac{\exp(u_x^\top v_c)}{\sum_w \exp(u_w^\top v_c)}}_{P(x \mid c)}\, u_x \\
-&= -u_o + \sum_{x \in V} P(x \mid c)\, u_x
+&= -u_o + \frac{1}{\sum_{w}\exp(u_w^\top v_c)} \sum_{x \in V} \exp(u_x^\top v_c)\thinspace u_x \cr
+&= -u_o + \sum_{x \in V} \underbrace{\frac{\exp(u_x^\top v_c)}{\sum_w \exp(u_w^\top v_c)}}_{P(x \mid c)}\thinspace u_x \cr
+&= -u_o + \sum_{x \in V} P(x \mid c)\thinspace u_x
 \end{aligned}
 $$
 
@@ -157,8 +157,8 @@ $$
 
 ### 5.2 對上下文詞向量 $u_w$ 的梯度
 
-- 若 $w = o$（正確答案）：$\dfrac{\partial J}{\partial u_o} = -v_c + P(o \mid c)\, v_c = (\hat{y}_o - 1)\, v_c$
-- 若 $w \ne o$：$\dfrac{\partial J}{\partial u_w} = P(w \mid c)\, v_c = \hat{y}_w\, v_c$
+- 若 $w = o$（正確答案）： $\dfrac{\partial J}{\partial u_o} = -v_c + P(o \mid c)\thinspace v_c = (\hat{y}_o - 1)\thinspace v_c$
+- 若 $w \ne o$： $\dfrac{\partial J}{\partial u_w} = P(w \mid c)\thinspace v_c = \hat{y}_w\thinspace v_c$
 
 合併成矩陣形式：
 
@@ -166,11 +166,11 @@ $$
 \boxed{\frac{\partial J}{\partial U} = v_c (\hat{y} - y)^\top} \in \mathbb{R}^{d\times |V|}
 $$
 
-> 這兩個式子都是 §00 中「softmax + 交叉熵梯度 = $\hat{y} - y$」再套鏈鎖律的結果：分數 $s = U^\top v_c$，$\partial J / \partial s = \hat y - y$，所以 $\partial J/\partial v_c = U (\hat y - y)$、$\partial J/\partial U = v_c (\hat y - y)^\top$。
+> 這兩個式子都是 §00 中「softmax + 交叉熵梯度 = $\hat{y} - y$」再套鏈鎖律的結果：分數 $s = U^\top v_c$， $\partial J / \partial s = \hat y - y$，所以 $\partial J/\partial v_c = U (\hat y - y)$、 $\partial J/\partial U = v_c (\hat y - y)^\top$。
 
 ### 5.3 問題：分母太貴
 
-每算一次 $P(o\mid c)$ 都要對整個詞彙表（$|V| \approx 10^5$–$10^6$）求和，梯度 $\partial J/\partial U$ 也會更新**所有**上下文向量。太慢了！
+每算一次 $P(o\mid c)$ 都要對整個詞彙表（ $|V| \approx 10^5$– $10^6$）求和，梯度 $\partial J/\partial U$ 也會更新**所有**上下文向量。太慢了！
 
 ---
 
@@ -199,13 +199,13 @@ $$
 
 $$
 \begin{aligned}
-\frac{\partial J}{\partial v_c} &= -(1 - \sigma(u_o^\top v_c))\, u_o + \sum_{k=1}^{K} (1 - \sigma(-u_k^\top v_c))\, u_k \\
-\frac{\partial J}{\partial u_o} &= -(1 - \sigma(u_o^\top v_c))\, v_c \\
-\frac{\partial J}{\partial u_k} &= (1 - \sigma(-u_k^\top v_c))\, v_c, \quad k = 1,\dots,K
+\frac{\partial J}{\partial v_c} &= -(1 - \sigma(u_o^\top v_c))\thinspace u_o + \sum_{k=1}^{K} (1 - \sigma(-u_k^\top v_c))\thinspace u_k \cr
+\frac{\partial J}{\partial u_o} &= -(1 - \sigma(u_o^\top v_c))\thinspace v_c \cr
+\frac{\partial J}{\partial u_k} &= (1 - \sigma(-u_k^\top v_c))\thinspace v_c, \quad k = 1,\dots,K
 \end{aligned}
 $$
 
-> ⚠️ **作業陷阱**：若同一個負樣本詞被抽到多次，$\partial J/\partial u_k$ 要**累加**（不能覆蓋）。
+> ⚠️ **作業陷阱**：若同一個負樣本詞被抽到多次， $\partial J/\partial u_k$ 要**累加**（不能覆蓋）。
 
 **加速效果**：每次只更新 $K+1$ 個上下文向量，計算量從 $O(|V|d)$ 降到 $O(Kd)$。
 
@@ -229,7 +229,7 @@ $U(w)$ 是詞頻。3/4 次方讓**罕見詞被抽到的機率提高**、常見�
 
 ### 6.5 其他技巧
 
-- **高頻詞次取樣（subsampling）**：以機率 $1 - \sqrt{t/f(w)}$ 丟棄高頻詞（如 "the"、"的"），$t \approx 10^{-5}$。加速且提升罕見詞品質。
+- **高頻詞次取樣（subsampling）**：以機率 $1 - \sqrt{t/f(w)}$ 丟棄高頻詞（如 "the"、"的"）， $t \approx 10^{-5}$。加速且提升罕見詞品質。
 - **動態視窗**：實際視窗大小在 $[1, m]$ 隨機取，等於讓近的詞權重較大。
 
 ---
@@ -332,8 +332,8 @@ v_{\text{king}} - v_{\text{man}} + v_{\text{woman}} \approx v_{\text{queen}}
 $$
 
 這稱為**詞類比（word analogy）**。其他例子：
-- 國家–首都：$v_{\text{Paris}} - v_{\text{France}} + v_{\text{Italy}} \approx v_{\text{Rome}}$
-- 時態：$v_{\text{walking}} - v_{\text{walked}} + v_{\text{swam}} \approx v_{\text{swimming}}$
+- 國家–首都： $v_{\text{Paris}} - v_{\text{France}} + v_{\text{Italy}} \approx v_{\text{Rome}}$
+- 時態： $v_{\text{walking}} - v_{\text{walked}} + v_{\text{swam}} \approx v_{\text{swimming}}$
 
 **為什麼會這樣？** 第 02 章會用共現機率的比值解釋（GloVe 的動機）。
 
@@ -344,9 +344,9 @@ $$
 ## 重點整理
 
 - 分布假說：詞的意義由其上下文決定 → 用稠密向量表示詞
-- Skip-gram：用中心詞 $c$ 預測上下文 $o$，$P(o\mid c) = \text{softmax}(u_o^\top v_c)$
-- 每個詞兩組向量：$v$（中心）、$u$（上下文）
-- **梯度**：$\partial J/\partial v_c = U(\hat{y}-y)$；$\partial J / \partial U = v_c(\hat{y}-y)^\top$
+- Skip-gram：用中心詞 $c$ 預測上下文 $o$， $P(o\mid c) = \text{softmax}(u_o^\top v_c)$
+- 每個詞兩組向量： $v$（中心）、 $u$（上下文）
+- **梯度**： $\partial J/\partial v_c = U(\hat{y}-y)$； $\partial J / \partial U = v_c(\hat{y}-y)^\top$
 - Naive softmax 的分母要跑整個詞彙表，太慢 → **負採樣**改成二元分類，只看 $K$ 個負樣本
 - 負樣本從 $U(w)^{3/4}$ 分布抽取；高頻詞做次取樣
 - 詞向量具有線性類比結構，也會繼承社會偏見
@@ -365,8 +365,8 @@ $$
 
 1. 任兩個不同詞的 one-hot 向量內積為 0、歐氏距離皆為 $\sqrt 2$，所有詞彼此「一樣遠」。
 2. 見 §5.1。直覺：把 $v_c$ 往「真實上下文 $u_o$」推、往「模型目前預期的平均上下文 $\sum_x P(x|c)u_x$」的反方向拉。
-3. 當 $\sum_x P(x\mid c)\, u_x = u_o$，即模型預期的上下文向量等於觀察到的上下文向量（例如模型以機率 1 預測 $o$）。
-4. 我們希望負樣本「不是」真實上下文的機率高，$P(\text{not real}) = 1 - \sigma(u_k^\top v_c) = \sigma(-u_k^\top v_c)$。
+3. 當 $\sum_x P(x\mid c)\thinspace u_x = u_o$，即模型預期的上下文向量等於觀察到的上下文向量（例如模型以機率 1 預測 $o$）。
+4. 我們希望負樣本「不是」真實上下文的機率高， $P(\text{not real}) = 1 - \sigma(u_k^\top v_c) = \sigma(-u_k^\top v_c)$。
 5. 約 $2mT = 4T$ 個（忽略句子邊界）。
 6. 原始頻率下常見詞（the、a）幾乎佔滿負樣本，模型學不到罕見詞的區分；3/4 次方把分布壓平，讓罕見詞有更多機會被當作負樣本，實驗上效果最好。
 

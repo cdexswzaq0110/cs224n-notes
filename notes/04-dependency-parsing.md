@@ -8,7 +8,7 @@
 
 - 區分成分句法（constituency）與依存句法（dependency）
 - 理解句法歧義（介系詞片語附著、並列範圍等）為何讓剖析困難
-- 掌握**轉移式剖析（transition-based parsing）**的 arc-standard 系統，能手動模擬
+- 掌握**轉移式剖析**（transition-based parsing）的 arc-standard 系統，能手動模擬
 - 理解 Chen & Manning (2014) 的神經依存剖析器架構（作業 A2 要實作）
 - 會計算 UAS / LAS
 
@@ -79,7 +79,7 @@ PP → P NP
 - 「從太空中」修飾 count（科學家從太空數鯨魚）✅
 - 「從太空中」修飾 whales（來自太空的鯨魚）😂
 
-一個句子有 $k$ 個介系詞片語時，可能的附著方式數量是 **Catalan 數** $C_n = \frac{(2n)!}{(n+1)!\,n!}$，呈指數成長。
+一個句子有 $k$ 個介系詞片語時，可能的附著方式數量是 **Catalan 數** $C_n = \frac{(2n)!}{(n+1)!\thinspace n!}$，呈指數成長。
 
 ### 2.2 並列範圍歧義（Coordination scope）
 
@@ -106,7 +106,7 @@ PP → P NP
 | 動態規劃 | Eisner (1996) | $O(n^3)$ |
 | 圖演算法（Graph-based） | McDonald et al. (2005) MSTParser；Dozat & Manning (2017) Biaffine | 對所有可能弧打分，找最大生成樹 |
 | 約束滿足 | Karlsson (1990) | 消去不滿足約束的弧 |
-| **轉移式（Transition-based）** | Nivre (2003) MaltParser；**Chen & Manning (2014)** | 貪婪地由左到右做 shift/reduce 決策，$O(n)$ |
+| **轉移式（Transition-based）** | Nivre (2003) MaltParser；**Chen & Manning (2014)** | 貪婪地由左到右做 shift/reduce 決策， $O(n)$ |
 
 ---
 
@@ -114,8 +114,8 @@ PP → P NP
 
 ### 4.1 組態（Configuration）
 
-- **堆疊（stack）$\sigma$**：一開始只有 `[ROOT]`
-- **緩衝區（buffer）$\beta$**：一開始是整個句子 $w_1, \dots, w_n$
+- **堆疊（stack） $\sigma$**：一開始只有 `[ROOT]`
+- **緩衝區（buffer） $\beta$**：一開始是整個句子 $w_1, \dots, w_n$
 - **依存弧集合 $A$**：一開始為空
 
 ### 4.2 三種轉移動作
@@ -123,8 +123,8 @@ PP → P NP
 | 動作 | 前 | 後 | 說明 |
 |---|---|---|---|
 | **SHIFT** | $\sigma, w_i \mid \beta, A$ | $\sigma \mid w_i, \beta, A$ | 把 buffer 第一個詞移到 stack 頂端 |
-| **LEFT-ARC$_r$** | $\sigma \mid w_i \mid w_j, \beta, A$ | $\sigma \mid w_j, \beta, A \cup \{r(w_j, w_i)\}$ | stack 頂端第二個詞 $w_i$ 成為頂端 $w_j$ 的依存詞，彈出 $w_i$ |
-| **RIGHT-ARC$_r$** | $\sigma \mid w_i \mid w_j, \beta, A$ | $\sigma \mid w_i, \beta, A \cup \{r(w_i, w_j)\}$ | stack 頂端 $w_j$ 成為 $w_i$ 的依存詞，彈出 $w_j$ |
+| **LEFT-ARC $_r$** | $\sigma \mid w_i \mid w_j, \beta, A$ | $\sigma \mid w_j, \beta, A \cup \lbrace r(w_j, w_i)\rbrace$ | stack 頂端第二個詞 $w_i$ 成為頂端 $w_j$ 的依存詞，彈出 $w_i$ |
+| **RIGHT-ARC $_r$** | $\sigma \mid w_i \mid w_j, \beta, A$ | $\sigma \mid w_i, \beta, A \cup \lbrace r(w_i, w_j)\rbrace$ | stack 頂端 $w_j$ 成為 $w_i$ 的依存詞，彈出 $w_j$ |
 
 **終止條件**：buffer 為空，且 stack 只剩 `[ROOT]`。
 
@@ -150,7 +150,7 @@ PP → P NP
 
 ### 4.4 如何選擇動作？
 
-每一步用**分類器**預測下一個動作。可能的類別：SHIFT + LEFT-ARC × $|R|$ + RIGHT-ARC × $|R|$，共 $2|R|+1$ 類（$|R|$ 為關係標籤數）；只預測無標籤剖析時則是 3 類。
+每一步用**分類器**預測下一個動作。可能的類別：SHIFT + LEFT-ARC × $|R|$ + RIGHT-ARC × $|R|$，共 $2|R|+1$ 類（ $|R|$ 為關係標籤數）；只預測無標籤剖析時則是 3 類。
 
 **MaltParser（Nivre 2003）**：用 SVM 等傳統分類器，配上人工特徵：
 
@@ -192,8 +192,8 @@ $$
 
 $$
 \begin{aligned}
-h &= \text{ReLU}(x W + b_1) \quad (\text{原論文用 cube 激活 } (\cdot)^3) \\
-l &= h U + b_2 \\
+h &= \text{ReLU}(x W + b_1) \quad (\text{原論文用 cube 激活 } (\cdot)^3) \cr
+l &= h U + b_2 \cr
 \hat{y} &= \text{softmax}(l)
 \end{aligned}
 $$
@@ -218,7 +218,7 @@ $$
 對每對詞 $(i, j)$，以 BiLSTM 表示 $r_i$ 得到 head 表示 $h_i^{(\text{arc-head})}$ 與 dependent 表示 $h_j^{(\text{arc-dep})}$：
 
 $$
-s_{ij} = {h_j^{(\text{dep})}}^\top W\, h_i^{(\text{head})} + {h_i^{(\text{head})}}^\top b
+s_{ij} = {h_j^{(\text{dep})}}^\top W\thinspace h_i^{(\text{head})} + {h_i^{(\text{head})}}^\top b
 $$
 
 每個詞選分數最高的 head（或用 MST 演算法保證是樹）。
@@ -290,7 +290,7 @@ class ParserModel(nn.Module):
 
 - 依存句法：詞 → 詞的有向弧（head → dependent），形成以 ROOT 為根的樹
 - 句法歧義（PP 附著、並列範圍）讓剖析困難，可能的剖析數呈指數成長
-- Arc-standard：SHIFT / LEFT-ARC / RIGHT-ARC，$n$ 個詞恰好 $2n$ 步，$O(n)$ 時間
+- Arc-standard：SHIFT / LEFT-ARC / RIGHT-ARC， $n$ 個詞恰好 $2n$ 步， $O(n)$ 時間
 - Chen & Manning 2014：稠密 embedding（詞 + POS + 標籤）+ 一層隱藏層 → 又快又準
 - 圖式剖析（Biaffine）對所有詞對打分，準確度更高
 - 評估：UAS（只看 head）、LAS（head + 標籤）

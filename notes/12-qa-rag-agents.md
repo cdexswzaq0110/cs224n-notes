@@ -45,7 +45,7 @@
 
 ### 2.1 問題形式化
 
-給定段落 $C = (c_1, \dots, c_N)$、問題 $Q = (q_1, \dots, q_M)$，預測答案的**起點** $s$ 與**終點** $e$（$1 \le s \le e \le N$）。
+給定段落 $C = (c_1, \dots, c_N)$、問題 $Q = (q_1, \dots, q_M)$，預測答案的**起點** $s$ 與**終點** $e$（ $1 \le s \le e \le N$）。
 
 ### 2.2 BiDAF（Bidirectional Attention Flow，Seo et al. 2017）
 
@@ -93,7 +93,7 @@ $$
 p_{\text{start}}(i) = \text{softmax}_i(w_{\text{start}}^\top h_i), \qquad p_{\text{end}}(i) = \text{softmax}_i(w_{\text{end}}^\top h_i)
 $$
 
-損失 $= -\log p_{\text{start}}(s^*) - \log p_{\text{end}}(e^*)$。推論時找使 $p_{\text{start}}(i)\cdot p_{\text{end}}(j)$ 最大且 $i \le j \le i + L_{\max}$ 的 span。
+損失 $= -\log p_{\text{start}}(s^\ast) - \log p_{\text{end}}(e^\ast)$。推論時找使 $p_{\text{start}}(i)\cdot p_{\text{end}}(j)$ 最大且 $i \le j \le i + L_{\max}$ 的 span。
 
 BERT-large 在 SQuAD 1.1 上的 F1 超越了人類基準（約 91.2），後續模型更高。
 
@@ -117,7 +117,7 @@ BERT-large 在 SQuAD 1.1 上的 F1 超越了人類基準（約 91.2），後續�
 ```
 
 $$
-f_{\text{retriever}}: Q \to (P_1, \dots, P_k), \qquad f_{\text{reader}}: (Q, \{P_i\}) \to A
+f_{\text{retriever}}: Q \to (P_1, \dots, P_k), \qquad f_{\text{reader}}: (Q, \lbrace P_i\rbrace) \to A
 $$
 
 DrQA 的 retriever 是 TF-IDF + bigram hashing。
@@ -125,10 +125,10 @@ DrQA 的 retriever 是 TF-IDF + bigram hashing。
 ### 3.2 稀疏檢索：TF-IDF 與 BM25
 
 $$
-\text{BM25}(q, d) = \sum_{t\in q}\text{IDF}(t)\cdot\frac{f(t, d)\,(k_1 + 1)}{f(t,d) + k_1\left(1 - b + b\frac{|d|}{\text{avgdl}}\right)}
+\text{BM25}(q, d) = \sum_{t\in q}\text{IDF}(t)\cdot\frac{f(t, d)\thinspace(k_1 + 1)}{f(t,d) + k_1\left(1 - b + b\frac{|d|}{\text{avgdl}}\right)}
 $$
 
-- $f(t, d)$：詞 $t$ 在文件 $d$ 中的頻率；$k_1 \approx 1.2$、$b \approx 0.75$
+- $f(t, d)$：詞 $t$ 在文件 $d$ 中的頻率； $k_1 \approx 1.2$、 $b \approx 0.75$
 - 優點：快、不需訓練、對罕見詞（人名、專有名詞）精確匹配強
 - 缺點：無法處理同義詞（「汽車」vs「轎車」）
 
@@ -179,7 +179,7 @@ $$
 **在預訓練階段就加入檢索**：MLM 預測被遮掉的詞時，先檢索相關文件作為額外上下文。
 
 $$
-p(y \mid x) = \sum_{z\in\mathcal{Z}} p(y \mid z, x)\, p(z\mid x), \qquad p(z \mid x) = \frac{\exp(f(x, z))}{\sum_{z'}\exp(f(x, z'))}
+p(y \mid x) = \sum_{z\in\mathcal{Z}} p(y \mid z, x)\thinspace p(z\mid x), \qquad p(z \mid x) = \frac{\exp(f(x, z))}{\sum_{z'}\exp(f(x, z'))}
 $$
 
 - 檢索器與語言模型**端到端聯合訓練**：若檢索到的文件 $z$ 幫助預測 $y$，就提高 $p(z\mid x)$
@@ -198,7 +198,7 @@ $$
 **RAG-Token**（每個 token 可用不同文件）：
 
 $$
-p(y\mid x) \approx \prod_{i}\sum_{z\in\text{top-}k} p_\eta(z\mid x)\, p_\theta(y_i\mid x, z, y_{1:i-1})
+p(y\mid x) \approx \prod_{i}\sum_{z\in\text{top-}k} p_\eta(z\mid x)\thinspace p_\theta(y_i\mid x, z, y_{1:i-1})
 $$
 
 只微調問題編碼器與生成器，文件編碼器固定（不需重建索引）。
@@ -238,7 +238,7 @@ LLM 時代最常見的做法反而最簡單（Ram et al. 2023 *In-Context Retrie
 
 ### 4.6 大規模檢索式 LM（Sewon Min 客座）
 
-**Nonparametric LM** 的觀點：把知識存在**外部資料庫（datastore）**而非參數中。
+**Nonparametric LM** 的觀點：把知識存在**外部資料庫**（datastore）而非參數中。
 - **Scaling datastore**（Shao et al. 2024 *Scaling Retrieval-Based Language Models with a Trillion-Token Datastore*）：擴大 datastore 到 1.4T tokens，**小模型 + 大 datastore 可以勝過大模型**；datastore 擴展帶來的改進在 compute-optimal 意義上很划算
 - **SILO**（Min et al. 2024）：參數只用**低法律風險**的資料（公有領域、寬鬆授權）訓練，高風險資料（版權書籍、新聞）放在推論時的 datastore 中——可隨時移除，且能提供資料歸屬（attribution）
 - 優點：可更新、可刪除、可歸因、降低幻覺
@@ -361,7 +361,7 @@ def agent_loop(user_msg, llm, tool_impls, max_steps=10):
 <details>
 <summary>參考答案</summary>
 
-1. 只需 $w_{\text{start}}, w_{\text{end}}\in\mathbb{R}^H$；推論時找 $i \le j$（且長度有限）使 $p_{\text{start}}(i)\,p_{\text{end}}(j)$ 最大的 span。
+1. 只需 $w_{\text{start}}, w_{\text{end}}\in\mathbb{R}^H$；推論時找 $i \le j$（且長度有限）使 $p_{\text{start}}(i)\thinspace p_{\text{end}}(j)$ 最大的 span。
 2. 一個 batch 的 $B$ 個問題與段落編碼一次，就得到 $B\times B$ 個相似度，每個問題有 $B-1$ 個免費的負樣本，不需額外編碼。
 3. 查詢含罕見專有名詞、型號、程式碼識別字等需要精確字面匹配時；或沒有領域內訓練資料時（BM25 不需訓練、跨領域較穩定）。
 4. RAG-Sequence 假設整個輸出序列依賴同一份文件，在序列層級對文件做邊際化；RAG-Token 在每個 token 都對文件邊際化，可以綜合多份文件的資訊。

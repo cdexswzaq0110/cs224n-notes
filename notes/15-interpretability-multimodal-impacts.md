@@ -63,19 +63,19 @@ $$
 
 ——與傳統 NLP pipeline 的順序一致！
 
-**Structural Probe**（Hewitt & Manning 2019）：找到一個線性轉換 $B$，使得轉換後空間中詞與詞的距離 $\|B(h_i - h_j)\|^2$ 近似它們在**依存句法樹**中的距離。BERT 的表示中隱含了句法樹結構。
+**Structural Probe**（Hewitt & Manning 2019）：找到一個線性轉換 $B$，使得轉換後空間中詞與詞的距離 $\Vert B(h_i - h_j)\Vert^2$ 近似它們在**依存句法樹**中的距離。BERT 的表示中隱含了句法樹結構。
 
 ### 3.3 探針的限制
 
 - **相關 ≠ 因果**：能從表示中解碼出某屬性，**不代表模型真的使用它**
-- 探針本身太強時，可能是探針「學會了」任務，而非表示中有這資訊 → 用**控制任務（control tasks）**比較（Hewitt & Liang 2019）
+- 探針本身太強時，可能是探針「學會了」任務，而非表示中有這資訊 → 用**控制任務**（control tasks）比較（Hewitt & Liang 2019）
 
 ## 4. 歸因（Attribution）：哪些輸入最重要？
 
 ### 4.1 梯度式方法
 
-- **Saliency**：$\left|\frac{\partial f(x)}{\partial x_i}\right|$
-- **Gradient × Input**：$x_i \cdot \frac{\partial f}{\partial x_i}$
+- **Saliency**： $\left|\frac{\partial f(x)}{\partial x_i}\right|$
+- **Gradient × Input**： $x_i \cdot \frac{\partial f}{\partial x_i}$
 - 問題：飽和區梯度為 0（例如 ReLU 關閉、sigmoid 飽和），重要的特徵可能被判為不重要
 
 ### 4.2 Integrated Gradients（Sundararajan et al. 2017）
@@ -88,7 +88,7 @@ $$
 **定義**：從基準點 $x'$（如全零嵌入）沿直線到輸入 $x$，累積梯度：
 
 $$
-\text{IG}_i(x) = (x_i - x'_i)\int_{\alpha=0}^{1}\frac{\partial f\big(x' + \alpha(x - x')\big)}{\partial x_i}\,d\alpha
+\text{IG}_i(x) = (x_i - x'_i)\int_{\alpha=0}^{1}\frac{\partial f\big(x' + \alpha(x - x')\big)}{\partial x_i}\thinspace d\alpha
 $$
 
 實作時用黎曼和近似（20–300 步）：
@@ -154,8 +154,8 @@ ROME（Meng et al. 2022）用這方法發現事實知識集中在**中間層 MLP
 
 - **多義神經元（polysemantic neurons）**：一個神經元對多個不相關的概念都有反應
 - **疊加假說**：模型要表示的特徵數量**遠多於**維度數，因此以接近正交的方向**疊加**儲存（與第 02 章詞義線性疊加的想法相呼應！）
-- **稀疏自編碼器（Sparse Autoencoder, SAE）**：把激活 $x$ 編碼成高維稀疏表示 $f = \text{ReLU}(W_e x + b_e)$，再解碼 $\hat{x} = W_d f$，損失 $\|x - \hat{x}\|^2 + \lambda\|f\|_1$。學到的字典特徵往往是**單一語意（monosemantic）**、可解釋的
-- Anthropic 的 *Scaling Monosemanticity*（2024）在 Claude 3 Sonnet 上找到數百萬個可解釋特徵（如「金門大橋」、「程式中的錯誤」、「諂媚」），並能透過放大特徵**操控（steer）**模型行為
+- **稀疏自編碼器（Sparse Autoencoder, SAE）**：把激活 $x$ 編碼成高維稀疏表示 $f = \text{ReLU}(W_e x + b_e)$，再解碼 $\hat{x} = W_d f$，損失 $\Vert x - \hat{x}\Vert^2 + \lambda\Vert f\Vert_1$。學到的字典特徵往往是**單一語意（monosemantic）**、可解釋的
+- Anthropic 的 *Scaling Monosemanticity*（2024）在 Claude 3 Sonnet 上找到數百萬個可解釋特徵（如「金門大橋」、「程式中的錯誤」、「諂媚」），並能透過放大特徵**操控**（steer）模型行為
 
 ## 7. 新觀點：Agentic Interpretability（Been Kim 客座）
 
@@ -194,7 +194,7 @@ ROME（Meng et al. 2022）用這方法發現事實知識集中在**中間層 MLP
 
 **Transfusion（Meta 2024）**：
 - 文字用**下一 token 預測**（離散）
-- 圖片用**擴散模型（diffusion）**目標（連續的 latent patch）
+- 圖片用**擴散模型**（diffusion）目標（連續的 latent patch）
 - **同一個 Transformer**，圖片 patch 內部用雙向注意力、整體用因果注意力
 - 比 Chameleon 的離散方式在圖片生成上更有效率
 
