@@ -1,4 +1,4 @@
-# Stanford CS224N：深度學習自然語言處理 — 繁體中文共筆
+# Stanford CS224N：深度學習自然語言處理 — 共筆
 
 > **Stanford CS224N: Natural Language Processing with Deep Learning**
 > 以 Winter 2025（Diyi Yang、Tatsunori Hashimoto）與 Winter 2026（Diyi Yang、Yejin Choi）兩個版本的課程大綱為主軸，
@@ -98,7 +98,7 @@ CS224N 每年都會大幅更新，以下是近兩年的差異（依官方課程�
 | [jaaack-wang/Notes-for-Stanford-CS224N-NLP-with-Deep-Learning](https://github.com/jaaack-wang/Notes-for-Stanford-CS224N-NLP-with-Deep-Learning) | 英 | 依講次整理的英文筆記（已封存） |
 | [zhanlaoban/cs224n-stanford-2017-learning-notes](https://github.com/zhanlaoban/cs224n-stanford-2017-learning-notes) | 簡中 | 2017 版個人心得筆記 |
 
-> 以上 repo 多基於 2019–2021 版課程，本共筆在其架構上**重新以繁體中文撰寫**，並大幅擴充 2024 年後新增的 LLM 主題（後訓練、PEFT、評估、RAG、推理）。
+> 以上 repo 多基於 2019–2021 版課程，本共筆在其架構上**重新撰寫**，並大幅擴充 2024 年後新增的 LLM 主題（後訓練、PEFT、評估、RAG、推理）。
 
 ### 延伸閱讀
 - *The Illustrated Transformer*（Jay Alammar）

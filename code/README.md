@@ -38,4 +38,4 @@ $ python transformer_numpy.py
 1. 在 `word2vec_numpy.py` 中實作 CBOW，並比較與 Skip-gram 的結果
 2. 在 `transformer_numpy.py` 中把 LayerNorm 換成 RMSNorm、把 GELU FFN 換成 SwiGLU
 3. 把 `transformer_numpy.py` 的 multi-head attention 改成 Grouped-Query Attention（GQA），並驗證 KV cache 的大小變化
-4. 用 `bpe.py` 在一段繁體中文文字上（以字為初始單位）訓練 BPE，觀察哪些詞先被合併
+4. 用 `bpe.py` 在一段中文文字上（以字為初始單位）訓練 BPE，觀察哪些詞先被合併
