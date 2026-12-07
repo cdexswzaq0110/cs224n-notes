@@ -283,7 +283,7 @@ $$
 $$
 
 - $p_n$：**修正後的 n-gram 精確率**（每個 n-gram 的計數以其在參考翻譯中出現次數為上限，避免 "the the the the" 拿高分）
-- **簡短懲罰（Brevity Penalty）**： $\text{BP} = \min\left(1, \exp\left(1 - \frac{\text{ref\_len}}{\text{cand\_len}}\right)\right)$，避免只輸出很短的高精確率句子
+- **簡短懲罰（Brevity Penalty）**： $\text{BP} = \min\left(1, \exp\left(1 - \frac{\text{ref-len}}{\text{cand-len}}\right)\right)$，避免只輸出很短的高精確率句子
 
 **限制**：一個句子有很多種正確翻譯，好的翻譯也可能因用詞與參考不同而得低分。BLEU 在語料層級有用，單句層級不可靠。
 

@@ -38,7 +38,7 @@ u^\top v = \sum_{i=1}^{d} u_i v_i = \Vert u\Vert\Vert v\Vert\cos\theta
 $$
 
 $$
-\text{cos\_sim}(u, v) = \frac{u^\top v}{\Vert u\Vert\thinspace\Vert v\Vert} \in [-1, 1]
+\text{cos-sim}(u, v) = \frac{u^\top v}{\Vert u\Vert\thinspace\Vert v\Vert} \in [-1, 1]
 $$
 
 - 詞向量的相似度幾乎都用餘弦相似度（第 01、02 章）。

@@ -532,7 +532,7 @@ NumPy 版（含正確性測試）見 [`code/transformer_numpy.py`](../code/trans
 4. 每個 head 的維度是 $d/h$， $h$ 個 head 的 Q/K/V 投影總參數仍為 $d\times d$；分數計算 $h \times n^2 \times d/h = n^2 d$。
 5. $\tilde{q}_ i^\top \tilde{k}_ j = q_i^\top R_i^\top R_j k_j$；旋轉矩陣 $R_i^\top = R_{-i}$ 且 $R_{-i}R_j = R_{j-i}$。
 6. $12 \times 24 \times 1024^2 \approx 302\text{M}$，加嵌入 $50000\times 1024 \approx 51\text{M}$，共約 353M（GPT-2 medium 約 350M）。
-7. 過去 token 的 K/V 不變，快取後每步只需算新 token 的 Q/K/V 與一列注意力；記憶體為 $2 \times L \times n_{\text{kv\_heads}} \times d_{\text{head}} \times n \times$ batch $\times$ 每元素位元組數。
+7. 過去 token 的 K/V 不變，快取後每步只需算新 token 的 Q/K/V 與一列注意力；記憶體為 $2 \times L \times n_{\text{kv-heads}} \times d_{\text{head}} \times n \times$ batch $\times$ 每元素位元組數。
 8. Pre-Norm 的殘差路徑是純恆等映射，梯度可以不經任何正規化直接傳到底層；Post-Norm 的每層輸出都經過 LN，深層時梯度容易不穩定，需要 warmup。
 
 </details>
